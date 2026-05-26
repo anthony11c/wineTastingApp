@@ -699,7 +699,7 @@ function renderBookDate() {
     const isSunday = new Date(year, month, d).getDay() === 0;
     const isToday = key === _todayKey;
     let cls = 'cal-day-cell';
-    if (isPast || !hasSlots || isSunday) cls += ' disabled';
+    if (isPast || !hasSlots) cls += ' disabled';
     else if (isSel) cls += ' available selected';
     else cls += ' available';
     if (isToday) cls += ' today';
