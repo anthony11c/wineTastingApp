@@ -408,6 +408,33 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
 .modal-sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 18px; }
 .modal-handle { width: 40px; height: 4px; background: var(--cream-deeper); border-radius: 2px; margin: 0 auto 18px; }
 
+/* ─── Processing modal ─── */
+.processing-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,13,0,0.5);
+  z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.processing-overlay.open { opacity: 1; pointer-events: all; }
+.processing-box {
+  background: var(--cream);
+  border-radius: var(--radius-lg);
+  padding: 24px 32px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.processing-spinner {
+  width: 32px; height: 32px; margin: 0 auto 12px;
+  border: 3px solid var(--cream-deeper);
+  border-top-color: var(--wine-deep);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.processing-text { font-size: 13px; color: var(--ink-mid); letter-spacing: 0.04em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -422,6 +449,12 @@ textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
   <div class="modal" id="modal">
     <div class="modal-handle"></div>
     <div id="modal-body"></div>
+  </div>
+</div>
+<div class="processing-overlay" id="processing" role="status" aria-live="polite">
+  <div class="processing-box">
+    <div class="processing-spinner"></div>
+    <div class="processing-text">Processing...</div>
   </div>
 </div>
 
@@ -492,6 +525,9 @@ function openModal(bodyHtml) {
 }
 function closeModal() {
   document.getElementById('overlay').classList.remove('open');
+}
+function showProcessing(show) {
+  document.getElementById('processing').classList.toggle('open', show);
 }
 function statusBadge(s) {
   if (s === 'pending') return `<span class="badge badge-pending">Pending</span>`;
@@ -1387,6 +1423,7 @@ function attachEvents() {
       state.booking.email = email;
       state.booking.phone = document.getElementById('f-phone')?.value.trim() || '';
       state.booking.notes = document.getElementById('f-notes')?.value.trim() || '';
+      showProcessing(true);
       try {
         const res = await fetch('/api/reservations', {
           method: 'POST',
@@ -1407,6 +1444,8 @@ function attachEvents() {
         state.view = 'confirm'; render();
       } catch (e) {
         showToast('Network error. Please try again.');
+      } finally {
+        showProcessing(false);
       }
     },
     'send-otp': async () => {
