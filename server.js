@@ -152,6 +152,54 @@ async function sendStatusEmail(reservation, status) {
   });
 }
 
+async function sendReminderEmail(reservation) {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return;
+  const { data: linkData } = await supabase.auth.admin.generateLink({
+    type: 'magiclink',
+    email: reservation.email,
+    options: { redirectTo: process.env.APP_URL || 'http://localhost:3000' },
+  });
+  const loginLink = linkData?.properties?.action_link || (process.env.APP_URL || 'http://localhost:3000');
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: reservation.email,
+    subject: `Reminder: your wine tasting tomorrow — ${formatDate(reservation.date)} at ${reservation.time}`,
+    html: `
+      <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;color:#2c1a0e;">
+        <p>Dear ${reservation.name},</p>
+        <p>This is a friendly reminder of your upcoming wine tasting at Cossetto Winery:</p>
+        <table style="border-collapse:collapse;margin:16px 0;">
+          <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Date</td><td style="font-size:13px;">${formatDate(reservation.date)}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Time</td><td style="font-size:13px;">${reservation.time}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Package</td><td style="font-size:13px;">${reservation.pkg}</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Guests</td><td style="font-size:13px;">${reservation.guests}</td></tr>
+        </table>
+        <p>If your plans have changed, please let us know by replying through your booking.</p>
+        <p>
+          <a href="${loginLink}" style="display:inline-block;background:#8b1a1a;color:#fff;padding:10px 20px;text-decoration:none;border-radius:4px;">
+            View your reservation
+          </a>
+        </p>
+        <p>We look forward to welcoming you!</p>
+      </div>
+    `,
+  });
+}
+
+// Reservation dates/times are winery local time; convert to a UTC timestamp.
+const WINERY_TZ = 'Europe/Zagreb';
+function localSlotToUtcMs(date, time) {
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  const asUtc = Date.UTC(y, m - 1, d, hh, mm);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: WINERY_TZ, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(new Date(asUtc)).map(p => [p.type, p.value]));
+  const tzAsUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  return asUtc - (tzAsUtc - asUtc);
+}
+
 // ─── Admin credentials ──────────────────────────────────────────────────────
 const ADMIN_HASH = '$2a$10$zXuEINe5i5AlUm0hjrvaQObjqOqpINHUtvPpUKe1e1ggzuz6cVNN2';
 
@@ -406,6 +454,40 @@ app.get('/api/admin/stats', requireAdmin, async (req, res) => {
     declined: all.filter(r => r.status === 'declined').length,
     totalGuests: all.filter(r => r.status === 'confirmed').reduce((s, r) => s + r.guests, 0),
   });
+});
+
+// ─── Reminders (called hourly by a scheduler) ───────────────────────────────────
+const DAY_MS = 24 * 60 * 60 * 1000;
+app.all('/api/cron/reminders', async (req, res) => {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  const now = Date.now();
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: WINERY_TZ });
+  const in2Days = new Date(now + 2 * DAY_MS).toLocaleDateString('en-CA', { timeZone: WINERY_TZ });
+
+  const { data, error } = await supabase.from('reservations')
+    .select('*').eq('status', 'confirmed').is('reminder_sent_at', null)
+    .gte('date', today).lte('date', in2Days);
+  if (error) return res.status(500).json({ error: error.message });
+
+  const due = (data || []).filter(r => {
+    const slotMs = localSlotToUtcMs(r.date, r.time);
+    // Within the next 24h, and not booked less than 24h ahead (they just got their confirmation)
+    return slotMs > now && slotMs - now <= DAY_MS && new Date(r.created_at).getTime() < slotMs - DAY_MS;
+  });
+
+  const sent = [];
+  for (const r of due) {
+    try {
+      await sendReminderEmail(r);
+      await supabase.from('reservations').update({ reminder_sent_at: new Date().toISOString() }).eq('id', r.id);
+      sent.push(r.id);
+    } catch (err) {
+      console.error(`Reminder email failed for reservation ${r.id}:`, err.message);
+    }
+  }
+  res.json({ checked: (data || []).length, sent });
 });
 
 // ─── Start ─────────────────────────────────────────────────────────────────────
