@@ -1,11 +1,31 @@
 {
   "version": 2,
   "builds": [
-    { "src": "server.js", "use": "@vercel/node" },
-    { "src": "favicon-cossetto-32x32.png", "use": "@vercel/static" }
+    {
+      "src": "server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "favicon-cossetto-32x32.png",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "cellar.jpg",
+      "use": "@vercel/static"
+    }
   ],
   "routes": [
-    { "src": "/favicon-cossetto-32x32.png", "dest": "/favicon-cossetto-32x32.png" },
-    { "src": "/(.*)", "dest": "/server.js" }
+    {
+      "src": "/favicon-cossetto-32x32.png",
+      "dest": "/favicon-cossetto-32x32.png"
+    },
+    {
+      "src": "/cellar.jpg",
+      "dest": "/cellar.jpg"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/server.js"
+    }
   ]
 }

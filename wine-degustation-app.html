@@ -6,439 +6,362 @@
 <title>Cossetto winery — Wine Degustation</title>
 <link rel="icon" type="image/png" href="favicon-cossetto-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; cursor: default; user-select: none; }
-input, textarea { cursor: text; user-select: text; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button, [data-action], [data-nav], [data-date], [data-time], [data-pkg], [data-filter], [data-admin-date], [data-toggle-slot] { cursor: pointer; }
+html { scroll-behavior: smooth; }
 
 :root {
-  --ink: #1a0d00;
-  --ink-mid: #3d2010;
-  --ink-soft: #7a5540;
-  --ink-faint: #c4a882;
-  --cream: #fdf7f0;
-  --cream-dark: #f5ebe0;
-  --cream-deeper: #ead8c4;
-  --wine: #6b1a1a;
-  --wine-deep: #3d0a0a;
-  --wine-light: #c0504a;
-  --gold: #b8892a;
-  --gold-light: #e8c96a;
-  --green: #2a5c3a;
-  --green-light: #d4eadb;
-  --red-light: #f5dada;
-  --radius: 2px;
-  --radius-lg: 4px;
-  --shadow: 0 1px 3px rgba(26,13,0,0.08), 0 4px 16px rgba(26,13,0,0.06);
-  --shadow-lg: 0 4px 24px rgba(26,13,0,0.14), 0 1px 4px rgba(26,13,0,0.08);
+  /* Surfaces */
+  --bg: #120e0f;
+  --surface: #1b1617;
+  --surface-2: #241e1f;
+  --line: #2f2728;
+  /* Text (names kept from the old theme so inline styles keep working) */
+  --ink: #f3ece6;
+  --ink-mid: #d9d0c9;
+  --ink-soft: #a89d97;
+  --ink-faint: #6f6461;
+  --cream: #f3ece6;          /* light text on wine / dark surfaces */
+  --cream-dark: #2a2324;     /* raised surface (bubbles, hovers) */
+  --cream-deeper: #3a3132;   /* borders, muted lines */
+  /* Accents */
+  --wine: #8f1f2f;
+  --wine-deep: #6f1724;
+  --wine-light: #c44a59;
+  --gold: #d9a467;
+  --gold-light: #e9c290;
+  --green: #86d1a0;
+  --green-light: rgba(80,170,115,0.14);
+  --red-light: rgba(196,74,89,0.16);
+  --amber: #e2b45c;
+  --amber-light: rgba(226,180,92,0.13);
+  --radius: 10px;
+  --radius-lg: 18px;
+  --shadow: 0 1px 0 rgba(255,255,255,0.02) inset;
+  --shadow-lg: 0 18px 50px rgba(0,0,0,0.45);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
   font-size: 16px;
 }
 
 body {
-  font-family: 'Jost', sans-serif;
-  background: var(--cream);
+  font-family: var(--sans);
+  background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
   overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
 }
+a { color: var(--gold); }
 
 /* ─── Layout ─── */
-.app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background: var(--cream); position: relative; overflow: hidden; }
+.app { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.content { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 28px 80px; }
+.content.wide { max-width: 1180px; }
 
-/* ─── Header ─── */
-.header {
-  background: var(--wine-deep);
-  padding: 48px 24px 24px;
-  position: relative;
-  overflow: hidden;
-}
-.header::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 70% -20%, rgba(184,137,42,0.18) 0%, transparent 60%);
-  pointer-events: none;
-}
-.header-ornament {
-  text-align: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-style: italic;
-  font-size: 11px;
-  color: var(--gold);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-.header-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 300;
-  font-size: 32px;
-  color: var(--cream);
-  text-align: center;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-}
-.header-sub {
-  text-align: center;
-  font-size: 11px;
-  font-weight: 300;
-  color: var(--ink-faint);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin-top: 6px;
-}
-.header-nav {
-  display: flex;
-  gap: 4px;
-  margin-top: 20px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 3px;
-  padding: 3px;
-}
-.header-nav button {
-  flex: 1;
-  background: none;
-  border: none;
-  color: rgba(253,247,240,0.55);
-  font-family: 'Jost', sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 7px 6px;
-  cursor: pointer;
-  border-radius: 2px;
-  transition: all 0.2s;
-}
-.header-nav button.active {
-  background: rgba(253,247,240,0.12);
-  color: var(--cream);
-}
+/* ─── Top bar ─── */
+.topbar { border-bottom: 1px solid var(--line); background: rgba(18,14,15,0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 76px; }
+.wordmark { font-family: var(--serif); font-size: 22px; font-weight: 400; letter-spacing: 0.32em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.wordmark small { display: block; font-family: var(--sans); font-size: 9px; letter-spacing: 0.24em; color: var(--gold); margin-top: 2px; text-transform: uppercase; }
+.topnav { display: flex; gap: 6px; }
+.topnav button { background: none; border: none; color: var(--ink-soft); font-family: var(--sans); font-size: 14px; padding: 8px 14px; border-radius: 999px; transition: color .15s, background .15s; }
+.topnav button:hover { color: var(--ink); }
+.topnav button.active { color: var(--ink); background: var(--surface-2); }
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; font-family: var(--sans); font-size: 14px; font-weight: 500; padding: 11px 22px; border: 1px solid transparent; text-decoration: none; transition: all .18s; white-space: nowrap; }
+.pill-wine { background: var(--wine); color: var(--cream); }
+.pill-wine:hover { background: var(--wine-light); }
+.pill-light { background: var(--cream); color: #1a1314; }
+.pill-light:hover { background: #fff; }
+.pill-ghost { background: transparent; color: var(--ink); border-color: var(--cream-deeper); }
+.pill-ghost:hover { border-color: var(--ink-soft); }
+.pill-sm { padding: 8px 16px; font-size: 13px; }
 
-/* ─── Content ─── */
-.content { flex: 1; padding: 0 16px 80px; overflow-y: auto; }
+/* ─── Page title (inner pages) ─── */
+.page-head { padding: 44px 0 8px; }
+.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+.page-title { font-family: var(--serif); font-weight: 300; font-size: 44px; line-height: 1.05; color: var(--ink); letter-spacing: -0.01em; }
+.page-title em { font-style: italic; color: var(--gold); }
+.page-sub { font-size: 15px; color: var(--ink-soft); line-height: 1.6; margin-top: 12px; }
 
 /* ─── Section ─── */
-.section-label {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 24px 0 10px;
-}
+.section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); margin: 30px 0 12px; }
 
 /* ─── Cards ─── */
-.card {
-  background: #fff;
-  border: 1px solid var(--cream-deeper);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  margin-bottom: 8px;
-  box-shadow: var(--shadow);
-}
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 10px; }
 
 /* ─── Status badges ─── */
-.badge {
-  display: inline-flex; align-items: center;
-  padding: 3px 9px;
-  border-radius: 1px;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.badge-pending { background: #fdf3e3; color: #8a5a00; border: 1px solid #e8c97a; }
-.badge-confirmed { background: var(--green-light); color: var(--green); border: 1px solid #a8d4b4; }
-.badge-declined { background: var(--red-light); color: #7a1a1a; border: 1px solid #d4aaaa; }
-.badge-new { background: #f0e8f8; color: #4a2878; border: 1px solid #c4a8e8; }
+.badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.badge-pending { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(226,180,92,0.35); }
+.badge-confirmed { background: var(--green-light); color: var(--green); border: 1px solid rgba(134,209,160,0.35); }
+.badge-declined { background: var(--red-light); color: #ee8b97; border: 1px solid rgba(238,139,151,0.35); }
+.badge-new { background: rgba(160,130,230,0.14); color: #c2adf2; border: 1px solid rgba(194,173,242,0.35); }
+.badge-replied { background: rgba(120,150,230,0.14); color: #a9bdf2; border: 1px solid rgba(169,189,242,0.35); }
 
 /* ─── Buttons ─── */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  border: none; cursor: pointer;
-  font-family: 'Jost', sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  transition: all 0.18s;
-}
-.btn-primary {
-  background: var(--wine);
-  color: var(--cream);
-  width: 100%;
-  padding: 15px;
-  font-size: 12px;
-}
-.btn-primary:hover { background: var(--wine-deep); }
-.btn-primary:active { transform: scale(0.98); }
-.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-secondary {
-  background: none;
-  color: var(--wine);
-  border: 1px solid var(--wine);
-  padding: 9px 14px;
-  font-size: 11px;
-}
-.btn-approve { background: var(--green-light); color: var(--green); flex: 1; padding: 8px; font-size: 11px; border-radius: var(--radius); }
-.btn-decline { background: var(--red-light); color: #7a1a1a; flex: 1; padding: 8px; font-size: 11px; border-radius: var(--radius); }
-.btn-reply { background: var(--cream-dark); color: var(--ink-mid); flex: 1; padding: 8px; font-size: 11px; border-radius: var(--radius); }
-.btn-approve:hover { background: #c4e4cc; }
-.btn-decline:hover { background: #e8c8c8; }
-.btn-reply:hover { background: var(--cream-deeper); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; font-family: var(--sans); font-size: 14px; font-weight: 500; padding: 12px 24px; border-radius: 999px; transition: all 0.18s; }
+.btn-primary { background: var(--wine); color: var(--cream); width: 100%; padding: 15px; }
+.btn-primary:hover { background: var(--wine-light); }
+.btn-primary:active { transform: scale(0.99); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary:disabled:hover { background: var(--wine); }
+.btn-secondary { background: transparent; color: var(--ink); border-color: var(--cream-deeper); padding: 9px 16px; font-size: 13px; }
+.btn-secondary:hover { border-color: var(--ink-soft); }
+.btn-approve { background: var(--green-light); color: var(--green); flex: 1; padding: 9px; font-size: 13px; }
+.btn-decline { background: var(--red-light); color: #ee8b97; flex: 1; padding: 9px; font-size: 13px; }
+.btn-reply { background: var(--surface-2); color: var(--ink-mid); flex: 1; padding: 9px; font-size: 13px; border-color: var(--line); }
+.btn-approve:hover { background: rgba(80,170,115,0.24); }
+.btn-decline:hover { background: rgba(196,74,89,0.28); }
+.btn-reply:hover { border-color: var(--cream-deeper); color: var(--ink); }
+.chip { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-family: var(--sans); font-size: 13px; transition: all .15s; }
+.chip:hover { color: var(--ink); border-color: var(--cream-deeper); }
+.chip.active { background: var(--wine); border-color: var(--wine); color: var(--cream); }
+.chip span { opacity: 0.65; margin-left: 4px; }
 
 /* ─── Form elements ─── */
-.form-group { margin-bottom: 14px; }
-label { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
-input[type=text], input[type=email], input[type=tel], input[type=number], textarea, select {
-  width: 100%;
-  background: #fff;
-  border: 1px solid var(--cream-deeper);
-  border-radius: var(--radius);
-  padding: 11px 13px;
-  font-family: 'Jost', sans-serif;
-  font-size: 14px;
-  color: var(--ink);
-  outline: none;
-  transition: border-color 0.18s;
+.form-group { margin-bottom: 16px; }
+label { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+input[type=text], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=date], textarea, select {
+  width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; font-family: var(--sans); font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.18s;
+  color-scheme: dark;
 }
-input:focus, textarea:focus, select:focus { border-color: var(--wine-light); box-shadow: 0 0 0 3px rgba(107,26,26,0.07); }
-textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
-.counter { display: flex; align-items: center; gap: 12px; }
-.counter button {
-  width: 36px; height: 36px;
-  border: 1px solid var(--cream-deeper);
-  background: #fff;
-  border-radius: var(--radius);
-  font-size: 18px;
-  color: var(--ink-mid);
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s;
-}
-.counter button:hover { background: var(--cream-dark); border-color: var(--wine-light); }
-.counter-val { font-size: 18px; font-weight: 500; color: var(--ink); min-width: 28px; text-align: center; }
+input::placeholder, textarea::placeholder { color: var(--ink-faint); }
+input:focus, textarea:focus, select:focus { border-color: var(--wine-light); box-shadow: 0 0 0 3px rgba(196,74,89,0.15); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.counter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.counter button { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--bg); border-radius: 50%; font-size: 18px; color: var(--ink); display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.counter button:hover { border-color: var(--wine-light); }
+.counter-val { font-family: var(--serif); font-size: 24px; color: var(--ink); min-width: 28px; text-align: center; }
+.hint { font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
 
 /* ─── Calendar ─── */
-.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.cal-month { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--ink); }
-.cal-nav { background: none; border: 1px solid var(--cream-deeper); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; font-size: 14px; color: var(--ink-soft); transition: all 0.15s; }
-.cal-nav:hover { border-color: var(--wine-light); color: var(--wine); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-.cal-dh { height: 28px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; }
-.cal-day-cell {
-  height: 38px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--radius);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s;
-  position: relative;
-  color: var(--ink);
-  border: 1px solid transparent;
-}
-.cal-day-cell:hover:not(.disabled):not(.empty) { background: var(--cream-dark); border-color: var(--cream-deeper); }
-.cal-day-cell.available { color: var(--ink); }
-.cal-day-cell.available::after {
-  content: '';
-  position: absolute;
-  bottom: 4px; left: 50%; transform: translateX(-50%);
-  width: 4px; height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-}
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-month { font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--ink); }
+.cal-nav { background: none; border: 1px solid var(--line); border-radius: 50%; width: 36px; height: 36px; font-size: 16px; color: var(--ink-soft); transition: all 0.15s; }
+.cal-nav:hover { border-color: var(--wine-light); color: var(--ink); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dh { height: 30px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; }
+.cal-day-cell { height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); font-size: 14px; transition: all 0.15s; position: relative; color: var(--ink); border: 1px solid transparent; }
+.cal-day-cell:hover:not(.disabled):not(.empty) { background: var(--surface-2); border-color: var(--cream-deeper); }
+.cal-day-cell.available::after { content: ''; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
 .cal-day-cell.selected { background: var(--wine); color: var(--cream); border-color: var(--wine); }
 .cal-day-cell.selected::after { background: var(--cream); }
-.cal-day-cell.today { font-weight: 600; outline: 2px solid var(--wine); outline-offset: -2px; }
-.cal-day-cell.disabled { color: var(--cream-deeper); cursor: default; }
+.cal-day-cell.today { font-weight: 600; border-color: var(--gold); }
+.cal-day-cell.disabled { color: var(--ink-faint); opacity: .55; cursor: default; }
 .cal-day-cell.empty { cursor: default; }
-.cal-day-cell.full { background: #f8e8e8; color: var(--wine); }
-.cal-day-cell.partial { background: #fdf3e3; color: #8a5a00; }
+.cal-day-cell.full { background: var(--red-light); color: #ee8b97; }
+.cal-day-cell.partial { background: var(--amber-light); color: var(--amber); }
 .cal-day-cell.full.selected, .cal-day-cell.partial.selected { background: var(--wine); color: var(--cream); }
+.legend { display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-soft); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
 /* ─── Time slots ─── */
-.time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.time-slot {
-  padding: 10px 6px;
-  text-align: center;
-  border: 1px solid var(--cream-deeper);
-  border-radius: var(--radius);
-  background: #fff;
-  cursor: pointer;
-  transition: all 0.15s;
-  font-size: 13px;
-  color: var(--ink-mid);
-}
-.time-slot:hover:not(.booked) { border-color: var(--wine-light); color: var(--wine); }
+.time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.time-slot { padding: 12px 6px; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: all 0.15s; font-size: 14px; color: var(--ink-mid); }
+.time-slot:hover:not(.booked) { border-color: var(--wine-light); color: var(--ink); }
 .time-slot.selected { background: var(--wine); color: var(--cream); border-color: var(--wine); }
-.time-slot.booked { background: var(--cream-dark); color: var(--ink-faint); cursor: not-allowed; text-decoration: line-through; }
-.time-slot.admin-on { background: #eaf4ea; border-color: #7ab87a; color: #2d6e2d; cursor: pointer; }
-.time-slot.admin-off { background: var(--cream-dark); color: var(--ink-faint); cursor: pointer; }
-.time-slot.admin-off:hover { border-color: var(--wine-light); color: var(--wine); background: #fdf3e3; }
-.time-slot.admin-reserved { background: #fdf3e3; border-color: #e8c97a; color: #8a5a00; cursor: not-allowed; }
+.time-slot.booked { background: transparent; color: var(--ink-faint); cursor: not-allowed; text-decoration: line-through; opacity: .6; }
+.time-slot.admin-on { background: var(--green-light); border-color: rgba(134,209,160,0.4); color: var(--green); }
+.time-slot.admin-off { background: transparent; color: var(--ink-faint); }
+.time-slot.admin-off:hover { border-color: var(--wine-light); color: var(--ink); }
+.time-slot.admin-reserved { background: var(--amber-light); border-color: rgba(226,180,92,0.4); color: var(--amber); cursor: not-allowed; }
 .time-slot.capacity-full { cursor: not-allowed; }
-.time-slot.capacity-full:hover { border-color: var(--cream-deeper); color: var(--ink-faint); background: var(--cream-dark); }
-#slot-tooltip { position:fixed;background:#1a1a1a;color:#f5f0eb;font-size:10px;padding:4px 8px;border-radius:4px;pointer-events:none;z-index:9999;opacity:0;transition:opacity 0.15s;white-space:nowrap; }
+.time-slot.capacity-full:hover { border-color: var(--line); color: var(--ink-faint); }
+#slot-tooltip { position:fixed;background:var(--cream);color:#1a1314;font-size:11px;padding:5px 9px;border-radius:6px;pointer-events:none;z-index:9999;opacity:0;transition:opacity 0.15s;white-space:nowrap; }
 
-/* ─── Packages ─── */
-.pkg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pkg-card {
-  border: 1px solid var(--cream-deeper);
-  border-radius: var(--radius-lg);
-  padding: 14px 12px;
-  background: #fff;
-  cursor: pointer;
-  transition: all 0.18s;
-  position: relative;
-}
-.pkg-card:hover { border-color: var(--wine-light); }
-.pkg-card.selected { border-color: var(--wine); background: #fdf8f6; }
-.pkg-card.selected::before {
-  content: '✓';
-  position: absolute; top: 8px; right: 10px;
-  font-size: 11px; color: var(--wine);
-}
-.pkg-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 400; color: var(--ink); margin-bottom: 2px; }
-.pkg-desc { font-size: 10px; color: var(--ink-soft); line-height: 1.4; margin-bottom: 8px; }
-.pkg-price { font-size: 16px; font-weight: 500; color: var(--wine); }
-.pkg-price span { font-size: 10px; font-weight: 300; color: var(--ink-soft); }
+/* ─── Packages (booking step) ─── */
+.pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.pkg-card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 16px; background: var(--surface); transition: all 0.18s; position: relative; }
+.pkg-card:hover { border-color: var(--cream-deeper); }
+.pkg-card.selected { border-color: var(--wine-light); background: rgba(143,31,47,0.18); }
+.pkg-card.selected::before { content: '✓'; position: absolute; top: 14px; right: 16px; font-size: 13px; color: var(--gold); }
+.pkg-name { font-family: var(--serif); font-size: 19px; font-weight: 400; color: var(--ink); margin-bottom: 6px; padding-right: 18px; }
+.pkg-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 12px; }
+.pkg-price { font-family: var(--serif); font-size: 20px; color: var(--ink); }
+.pkg-price span { font-family: var(--sans); font-size: 11px; color: var(--ink-soft); }
 
 /* ─── Steps indicator ─── */
-.steps { display: flex; align-items: center; gap: 0; margin: 20px 0 4px; }
-.step { display: flex; align-items: center; flex: 1; }
-.step-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--cream-deeper); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ink-soft); flex-shrink: 0; transition: all 0.2s; }
-.step-dot.done { background: var(--wine); border-color: var(--wine); color: #fff; font-size: 10px; }
-.step-dot.active { background: var(--wine-deep); border-color: var(--wine-deep); color: var(--cream); font-weight: 500; }
-.step-line { flex: 1; height: 1px; background: var(--cream-deeper); }
+.steps { display: flex; align-items: center; margin: 28px 0 4px; }
+.step-dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--cream-deeper); background: transparent; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 14px; color: var(--ink-soft); flex-shrink: 0; transition: all 0.2s; }
+.step-dot.done { background: var(--wine); border-color: var(--wine); color: var(--cream); font-size: 12px; }
+.step-dot.active { border-color: var(--gold); color: var(--gold); }
+.step-line { flex: 1; height: 1px; background: var(--line); }
 .step-line.done { background: var(--wine); }
-
-/* ─── Tabs (bottom) ─── */
-.tab-bar {
-  position: fixed;
-  bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px;
-  background: rgba(253,247,240,0.95);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid var(--cream-deeper);
-  display: flex;
-  z-index: 100;
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.tab-item {
-  flex: 1;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 10px 4px 12px;
-  cursor: pointer;
-  transition: all 0.15s;
-  background: none; border: none;
-}
-.tab-icon { font-size: 18px; margin-bottom: 3px; opacity: 0.4; transition: all 0.15s; }
-.tab-label { font-size: 9px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); transition: all 0.15s; }
-.tab-item.active .tab-icon { opacity: 1; }
-.tab-item.active .tab-label { color: var(--wine); }
+.step-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-faint); letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; }
 
 /* ─── Booking card ─── */
-.booking-row { display: flex; justify-content: space-between; align-items: flex-start; }
-.booking-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 500; color: var(--ink); }
-.booking-meta { font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
-.action-row { display: flex; gap: 6px; margin-top: 10px; }
+.booking-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.booking-name { font-family: var(--serif); font-size: 19px; font-weight: 400; color: var(--ink); }
+.booking-meta { font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+.action-row { display: flex; gap: 8px; margin-top: 14px; }
+.notice { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; line-height: 1.5; }
+.notice-ok { background: var(--green-light); color: var(--green); }
+.notice-bad { background: var(--red-light); color: #ee8b97; }
+.thread { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.bubble-row { display: flex; flex-direction: column; margin-bottom: 10px; }
+.bubble { max-width: 85%; border-radius: 14px; padding: 10px 12px; }
+.bubble .who { font-size: 11px; font-weight: 500; opacity: 0.7; margin-bottom: 3px; }
+.bubble .msg { font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.bubble-me { background: var(--wine); color: var(--cream); border-bottom-right-radius: 4px; }
+.bubble-them { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble-time { font-size: 10px; color: var(--ink-faint); margin-top: 4px; }
 
-/* ─── Admin login ─── */
-.login-wrap {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 40px 32px;
+/* ─── Stats (admin) ─── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; }
+.stat-num { font-family: var(--serif); font-size: 36px; font-weight: 300; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+/* ─── Login / centred panels ─── */
+.panel { max-width: 440px; margin: 56px auto 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 36px 32px; }
+.panel-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 22px; margin-bottom: 20px; }
+.panel-title { font-family: var(--serif); font-size: 32px; font-weight: 300; color: var(--ink); margin-bottom: 8px; }
+.panel-sub { font-size: 14px; color: var(--ink-soft); line-height: 1.6; margin-bottom: 26px; }
+
+/* ─── Home: hero ─── */
+.hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding: 56px 0 32px; }
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 6.2vw, 84px); line-height: 0.98; letter-spacing: -0.025em; color: var(--ink); }
+.hero h1 em { font-style: italic; color: var(--gold); font-weight: 400; }
+.hero p { font-size: 17px; line-height: 1.6; color: var(--ink-soft); margin: 24px 0 30px; max-width: 470px; }
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-media { position: relative; aspect-ratio: 1 / 0.92; border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(18,14,15,0) 55%, rgba(18,14,15,0.7) 100%),
+    url('cellar.jpg') center 30%/cover no-repeat,
+    radial-gradient(120% 90% at 75% 15%, #4a1a22 0%, #2a1618 45%, #191314 100%);
 }
-.login-ornament { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 48px; color: var(--wine); margin-bottom: 16px; text-align: center; }
-.login-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; color: var(--ink); text-align: center; margin-bottom: 6px; }
-.login-sub { font-size: 12px; color: var(--ink-soft); text-align: center; margin-bottom: 32px; letter-spacing: 0.06em; }
-.login-form { width: 100%; max-width: 320px; }
-.login-hint { font-size: 11px; color: var(--ink-faint); text-align: center; margin-top: 14px; }
+.hero-media .glass { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; font-size: 160px; color: rgba(217,164,103,0.10); pointer-events: none; }
+.slot-badge { position: absolute; left: 22px; bottom: 22px; display: flex; align-items: center; gap: 12px; background: rgba(18,14,15,0.45); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.slot-badge .ico { color: var(--gold); font-size: 20px; }
+.slot-badge b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.slot-badge span { font-size: 12px; color: var(--ink-soft); }
+
+/* ─── Home: quick booking bar ─── */
+.quickbar { display: grid; grid-template-columns: 1.3fr 1fr 0.9fr 0.7fr auto; gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin: 8px 0 0; }
+.quickbar .form-group { margin: 0; }
+.quickbar label { font-size: 10px; margin-bottom: 6px; }
+.quickbar .pill { height: 46px; border-radius: 12px; }
+
+/* ─── Home: sections ─── */
+.home-section { padding: 88px 0 0; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 30px; }
+.section-head h2, .find-card h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 4vw, 48px); line-height: 1.05; color: var(--ink); letter-spacing: -0.01em; }
+.section-head p { max-width: 330px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.tastings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tasting { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 24px; display: flex; flex-direction: column; }
+.tasting.featured { background: var(--wine); border-color: var(--wine); }
+.tasting .meta { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 18px; }
+.tasting.featured .meta { color: rgba(243,236,230,0.75); }
+.tasting h3 { font-family: var(--serif); font-weight: 400; font-size: 27px; color: var(--ink); margin-bottom: 14px; }
+.tasting .desc { font-size: 14px; color: var(--ink-mid); line-height: 1.6; margin-bottom: 16px; }
+.tasting ul { list-style: none; font-size: 13px; color: var(--ink-mid); margin-bottom: 24px; }
+.tasting li { padding: 3px 0 3px 14px; position: relative; }
+.tasting li::before { content: '•'; position: absolute; left: 0; color: var(--ink-soft); }
+.tasting .foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tasting.featured .foot { border-color: rgba(243,236,230,0.2); }
+.tasting .price { font-family: var(--serif); font-size: 26px; color: var(--ink); }
+.tasting .price small { font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
+.tasting.featured .price small { color: rgba(243,236,230,0.75); }
+.link-btn { background: none; border: none; color: var(--gold); font-family: var(--sans); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.link-btn:hover { color: var(--gold-light); }
+
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.steps3 > div { border-top: 1px solid var(--line); padding-top: 20px; }
+.steps3 .n { font-family: var(--serif); font-size: 40px; color: var(--gold); font-weight: 300; line-height: 1; margin-bottom: 14px; }
+.steps3 h4 { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.steps3 p { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+
+.status-strip { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; }
+.status-strip .t { font-size: 15px; color: var(--ink); }
+.status-strip .s { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+
+.find-card { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 44px 40px; }
+.find-card p { font-size: 14px; color: var(--ink-soft); line-height: 1.6; margin-top: 16px; }
+.find-col .k { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
+.find-col .v { font-size: 14px; color: var(--ink); line-height: 1.7; }
+.find-col a { color: var(--gold); }
+
+.footer { border-top: 1px solid var(--line); margin-top: 88px; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 26px 0 32px; font-size: 12px; color: var(--ink-soft); }
+.footer .wordmark { font-size: 14px; }
+.footer .link-btn { font-size: 12px; color: var(--ink-soft); }
+.footer .link-btn:hover { color: var(--ink); }
 
 /* ─── Toast ─── */
-.toast {
-  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(150px);
-  background: var(--wine-deep); color: var(--cream);
-  padding: 12px 20px; border-radius: 3px;
-  font-size: 13px; font-weight: 400;
-  box-shadow: var(--shadow-lg);
-  z-index: 999;
-  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-  white-space: nowrap;
-  pointer-events: none;
-}
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(150px); background: var(--cream); color: #1a1314; padding: 13px 22px; border-radius: 999px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 999; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); white-space: nowrap; pointer-events: none; }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
 /* ─── Divider ─── */
-.divider { height: 1px; background: var(--cream-deeper); margin: 16px 0; }
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
 
 /* ─── Confirmation ─── */
-.confirm-icon { text-align: center; font-size: 56px; margin: 32px 0 16px; }
-.confirm-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 300; color: var(--ink); text-align: center; margin-bottom: 8px; }
-.confirm-msg { font-size: 13px; color: var(--ink-soft); text-align: center; line-height: 1.6; margin-bottom: 28px; }
-.confirm-detail { background: #fff; border: 1px solid var(--cream-deeper); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 24px; }
-.cd-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--cream-dark); }
+.confirm-icon { width: 64px; height: 64px; margin: 36px auto 18px; border-radius: 50%; background: var(--wine); display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--cream); }
+.confirm-title { font-family: var(--serif); font-size: 40px; font-weight: 300; color: var(--ink); text-align: center; margin-bottom: 10px; }
+.confirm-title em { font-style: italic; color: var(--gold); }
+.confirm-msg { font-size: 15px; color: var(--ink-soft); text-align: center; line-height: 1.6; margin-bottom: 28px; }
+.confirm-detail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 8px 20px; margin-bottom: 20px; }
+.cd-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .cd-row:last-child { border-bottom: none; }
-.cd-label { font-size: 11px; color: var(--ink-soft); font-weight: 400; }
-.cd-value { font-size: 13px; color: var(--ink); font-weight: 500; }
+.cd-label { font-size: 13px; color: var(--ink-soft); }
+.cd-value { font-size: 14px; color: var(--ink); font-weight: 500; text-align: right; }
 
 /* ─── Reply modal ─── */
-.overlay {
-  position: fixed; inset: 0;
-  background: rgba(26,13,0,0.5);
-  z-index: 200;
-  display: flex; align-items: flex-end;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.25s;
-}
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
 .overlay.open { opacity: 1; pointer-events: all; }
-.modal {
-  background: var(--cream);
-  border-radius: 8px 8px 0 0;
-  padding: 24px 20px 40px;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1);
-}
+.modal { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px 26px; width: 100%; max-width: 520px; transform: translateY(16px); transition: transform 0.3s cubic-bezier(0.34,1.2,0.64,1); box-shadow: var(--shadow-lg); }
 .overlay.open .modal { transform: translateY(0); }
-.modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); margin-bottom: 4px; }
-.modal-sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 18px; }
-.modal-handle { width: 40px; height: 4px; background: var(--cream-deeper); border-radius: 2px; margin: 0 auto 18px; }
+.modal-title { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--ink); margin-bottom: 4px; }
+.modal-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 20px; }
+.modal-handle { display: none; }
 
 /* ─── Processing modal ─── */
-.processing-overlay {
-  position: fixed; inset: 0;
-  background: rgba(26,13,0,0.5);
-  z-index: 300;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.2s;
-}
+.processing-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .processing-overlay.open { opacity: 1; pointer-events: all; }
-.processing-box {
-  background: var(--cream);
-  border-radius: var(--radius-lg);
-  padding: 24px 32px;
-  box-shadow: var(--shadow-lg);
-  text-align: center;
-}
-.processing-spinner {
-  width: 32px; height: 32px; margin: 0 auto 12px;
-  border: 3px solid var(--cream-deeper);
-  border-top-color: var(--wine-deep);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-.processing-text { font-size: 13px; color: var(--ink-mid); letter-spacing: 0.04em; }
+.processing-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 26px 36px; box-shadow: var(--shadow-lg); text-align: center; }
+.processing-spinner { width: 34px; height: 34px; margin: 0 auto 14px; border: 3px solid var(--cream-deeper); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.processing-text { font-size: 14px; color: var(--ink-mid); letter-spacing: 0.04em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ─── Scrollbar ─── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--cream-deeper); border-radius: 2px; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cream-deeper); border-radius: 4px; }
+
+/* ─── Responsive ─── */
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 36px; }
+  .hero-media { aspect-ratio: 16 / 10; }
+  .quickbar { grid-template-columns: 1fr 1fr; }
+  .quickbar .qb-btn { grid-column: 1 / -1; }
+  .tastings { grid-template-columns: 1fr; }
+  .find-card { grid-template-columns: 1fr 1fr; padding: 32px 26px; }
+  .find-card > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .wrap, .content { padding-left: 18px; padding-right: 18px; }
+  .topbar-inner { height: auto; padding-top: 14px; padding-bottom: 12px; flex-wrap: wrap; row-gap: 10px; }
+  .topnav { order: 3; width: 100%; overflow-x: auto; }
+  .topnav button { padding: 7px 12px; font-size: 13px; }
+  .wordmark { font-size: 18px; }
+  .page-title { font-size: 34px; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .steps3 { grid-template-columns: 1fr; gap: 20px; }
+  .find-card { grid-template-columns: 1fr; }
+  .home-section { padding-top: 64px; }
+  .panel { margin-top: 32px; padding: 28px 22px; }
+  .footer-inner { flex-direction: column; text-align: center; }
+}
+@media (max-width: 420px) {
+  .quickbar { grid-template-columns: 1fr; }
+  .topbar-actions .pill { padding: 9px 14px; font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -615,25 +538,86 @@ function render() {
   else if (v === 'admin-overview') app.innerHTML = renderAdminOverview();
   else if (v === 'admin-calendar') app.innerHTML = renderAdminCalendar();
   else if (v === 'admin-all')  app.innerHTML = renderAdminAll();
+  if (!v.startsWith('admin')) app.innerHTML += siteFooter();
   attachEvents();
 }
 
-// ─── Headers ─────────────────────────────────────────────────────
+// ─── Shared bits ─────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtStamp(iso, withYear) {
+  if (!iso) return '';
+  const o = { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' };
+  if (withYear) o.year = 'numeric';
+  return new Date(iso).toLocaleString('en-GB', o);
+}
+function durationLabel(min) {
+  if (!min) return '';
+  if (min < 90) return `~${min} min`;
+  const h = min / 60;
+  return `~${Number.isInteger(h) ? h : h.toFixed(1)} h`;
+}
+function todayKeyNow() {
+  const n = new Date();
+  return dateKey(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function nowHHMM() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+}
+function nextFreeSlot() {
+  const today = todayKeyNow();
+  const now = nowHHMM();
+  const days = Object.keys(state.slotsData).filter(d => d >= today).sort();
+  for (const d of days) {
+    const free = (state.slotsData[d] || []).filter(t => d !== today || t > now).sort();
+    if (free.length) return { date: d, time: free[0] };
+  }
+  return null;
+}
+function steps(n) {
+  const dot = i => i < n ? `<div class="step-dot done">✓</div>` : i === n ? `<div class="step-dot active">${i}</div>` : `<div class="step-dot">${i}</div>`;
+  const line = i => `<div class="step-line ${i < n ? 'done' : ''}"></div>`;
+  return `
+    <div class="steps">${dot(1)}${line(1)}${dot(2)}${line(2)}${dot(3)}</div>
+    <div class="step-labels"><span>Date & time</span><span>Details</span><span>Done</span></div>`;
+}
+function thread(replies, opts) {
+  return replies.map(rep => {
+    const isGuest = rep.from === 'guest';
+    const mine = opts.guestView ? isGuest : !isGuest;
+    const who = isGuest ? (opts.guestView ? 'You' : esc(opts.guestName)) : 'Cossetto winery';
+    return `<div class="bubble-row" style="align-items:${mine ? 'flex-end' : 'flex-start'};">
+      <div class="bubble ${mine ? 'bubble-me' : 'bubble-them'}">
+        <div class="who">${who}</div>
+        <div class="msg">${esc(rep.message)}</div>
+      </div>
+      <div class="bubble-time">${fmtStamp(rep.sentAt, opts.guestView)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Headers / footer ────────────────────────────────────────────
 function guestHeader(active) {
-  const tabs = [
-    { key: 'home', label: 'Home', icon: '⌂' },
-    { key: 'book-date', label: 'Book', icon: '◎' },
-    { key: 'my-bookings', label: 'My bookings', icon: '◈' },
+  const links = [
+    { anchor: 'tastings', label: 'Tastings' },
+    { anchor: 'how', label: 'How it works' },
+    { anchor: 'visit', label: 'Visit us' },
   ];
   return `
-  <div class="header">
-    <div class="header-ornament">★ &nbsp; Bookings ★</div>
-    <div class="header-title">Cossetto winery</div>
-    <div class="header-sub">Wine Tasting · Roškići 10, Kaštelir</div>
-    <nav class="header-nav">
-      ${tabs.map(t => `<button data-nav="${t.key}" class="${active === t.key ? 'active' : ''}">${t.label}</button>`).join('')}
-    </nav>
-  </div>`;
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#" class="wordmark" data-action="go-home">COSSETTO</a>
+      <nav class="topnav">
+        ${links.map(l => `<button data-action="go-anchor" data-anchor="${l.anchor}">${l.label}</button>`).join('')}
+        <button data-nav="my-bookings" class="${active === 'my-bookings' ? 'active' : ''}">My bookings</button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="pill pill-wine pill-sm" data-action="go-book">Book a tasting</button>
+      </div>
+    </div>
+  </header>`;
 }
 
 function adminHeader(active) {
@@ -643,14 +627,28 @@ function adminHeader(active) {
     { key: 'admin-all', label: 'All bookings' },
   ];
   return `
-  <div class="header">
-    <div class="header-ornament">Admin Panel</div>
-    <div class="header-title">Cossetto winery</div>
-    <div class="header-sub">Reservation Management</div>
-    <nav class="header-nav">
-      ${tabs.map(t => `<button data-nav="${t.key}" class="${active === t.key ? 'active' : ''}">${t.label}</button>`).join('')}
-    </nav>
-  </div>`;
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#" class="wordmark" data-nav="admin-overview">COSSETTO<small>Admin</small></a>
+      <nav class="topnav">
+        ${tabs.map(t => `<button data-nav="${t.key}" class="${active === t.key ? 'active' : ''}">${t.label}</button>`).join('')}
+      </nav>
+      <div class="topbar-actions">
+        <button class="pill pill-ghost pill-sm" data-action="admin-logout">Sign out</button>
+      </div>
+    </div>
+  </header>`;
+}
+
+function siteFooter() {
+  return `
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="wordmark">COSSETTO</span>
+      <span>Please enjoy responsibly · 18+</span>
+      <span>© ${new Date().getFullYear()} Cossetto winery · <button class="link-btn" data-action="admin-entry">Staff login</button></span>
+    </div>
+  </footer>`;
 }
 
 // ─── Home ─────────────────────────────────────────────────────────
@@ -658,59 +656,147 @@ function renderHome() {
   const upcoming = state.guestSession
     ? state.myBookings.filter(r => r.status !== 'declined').slice(0, 2)
     : [];
+  const next = nextFreeSlot();
+  const featuredIdx = packages.length >= 3 ? 1 : -1;
+  const minDate = todayKeyNow();
 
   return `
   ${guestHeader('home')}
-  <div class="content">
-    <div class="card" style="background:linear-gradient(135deg,var(--wine-deep) 0%,var(--wine) 100%);border:none;padding:20px;margin-top:20px;cursor:pointer;" data-action="go-book">
-      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--gold-light);margin-bottom:6px;">Reserve a table</div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--cream);margin-bottom:12px;">Book a wine tasting</div>
-      <div style="font-size:11px;color:rgba(253,247,240,0.65);line-height:1.6;margin-bottom:16px;">Choose from our curated degustation packages — guided by our sommelier in the heart of the estate.</div>
-      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(253,247,240,0.15);border:1px solid rgba(253,247,240,0.25);padding:9px 16px;border-radius:2px;">
-        <span style="font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--cream);">Book now</span>
-        <span style="color:var(--gold-light);">→</span>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Wine degustation · Family winery</div>
+        <h1>Taste the cellar,<br><em>glass by glass.</em></h1>
+        <p>Guided tastings of our wines in our new wine bar. Pick a tasting, choose your time and we'll have the glasses ready.</p>
+        <div class="hero-ctas">
+          <button class="pill pill-light" data-action="go-book">Reserve your seat</button>
+          <button class="pill pill-ghost" data-action="go-anchor" data-anchor="tastings">See tastings</button>
+        </div>
       </div>
+      <div class="hero-media">
+        <div class="slot-badge">
+          <span class="ico">🍷</span>
+          <div>
+            <b>Next free slot</b>
+            <span>${next ? `${fmtDate(next.date)} · ${next.time}` : 'See the calendar for dates'}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="quickbar">
+      <div class="form-group">
+        <label for="qb-pkg">Tasting</label>
+        <select id="qb-pkg">
+          ${packages.map(p => `<option value="${p.id}" ${state.booking.package === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="qb-date">Date</label>
+        <input type="date" id="qb-date" min="${minDate}" value="${state.booking.date || ''}">
+      </div>
+      <div class="form-group">
+        <label for="qb-time">Time</label>
+        <select id="qb-time">
+          <option value="">Any time</option>
+          ${allSlots.map(t => `<option value="${t}" ${state.booking.time === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="qb-guests">Guests</label>
+        <input type="number" id="qb-guests" min="1" max="10" value="${state.booking.guests}">
+      </div>
+      <button class="pill pill-wine qb-btn" data-action="quick-check">Check availability</button>
     </div>
 
     ${state.guestSession ? `
-    <div class="section-label">My upcoming tastings</div>
-    ${upcoming.length === 0 ? `<p style="font-size:13px;color:var(--ink-soft);padding:8px 0;">No upcoming reservations.</p>` :
-      upcoming.map(r => `
-      <div class="card">
-        <div class="booking-row">
-          <div>
-            <div class="booking-name">${r.pkg} tasting</div>
-            <div class="booking-meta">${fmtDate(r.date)} · ${r.time} · ${r.guests} guests</div>
+    <section class="home-section" style="padding-top:56px;">
+      <div class="section-label" style="margin-top:0;">My upcoming tastings</div>
+      ${upcoming.length === 0 ? `<p class="hint">No upcoming reservations.</p>` :
+        upcoming.map(r => `
+        <div class="card">
+          <div class="booking-row">
+            <div>
+              <div class="booking-name">${esc(r.pkg)} tasting</div>
+              <div class="booking-meta">${fmtDate(r.date)} · ${r.time} · ${r.guests} guests</div>
+            </div>
+            ${statusBadge(r.status)}
           </div>
-          ${statusBadge(r.status)}
-        </div>
-      </div>`).join('')}
-    ` : `
-    <div class="section-label">Your bookings</div>
-    <div style="padding:12px 0;font-size:13px;color:var(--ink-soft);">
-      Already booked? <a href="#" data-action="go-my-bookings" style="color:var(--wine);text-decoration:none;">Check your reservation status →</a>
-    </div>`}
+        </div>`).join('')}
+    </section>` : ''}
 
-    <div class="section-label">Our packages</div>
-    ${packages.map(p => `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;margin-bottom:3px;">${p.name}</div>
-        <div style="font-size:11px;color:var(--ink-soft);">${p.description}</div>
+    <section class="home-section" id="tastings">
+      <div class="section-head">
+        <h2>Choose your tasting</h2>
+        <p>Every tasting is led by our family in the cellar where the wines are made.</p>
       </div>
-      ${p.price != null ? `<div style="font-size:16px;font-weight:500;color:var(--wine);">€${p.price}<span style="font-size:10px;color:var(--ink-soft);font-weight:300;">/p</span></div>` : ''}
-    </div>`).join('')}
+      <div class="tastings">
+        ${packages.map((p, i) => {
+          const featured = i === featuredIdx;
+          const meta = [`0${i + 1}`, durationLabel(p.duration_minutes), featured ? 'Recommended' : ''].filter(Boolean).join(' · ');
+          return `
+          <article class="tasting ${featured ? 'featured' : ''}">
+            <div class="meta">${meta}</div>
+            <h3>${esc(p.name)}</h3>
+            <div class="desc">${esc(p.description)}</div>
+            <ul>
+              ${p.duration_minutes ? `<li>About ${p.duration_minutes >= 90 ? (p.duration_minutes / 60) + ' hours' : p.duration_minutes + ' minutes'}</li>` : ''}
+              <li>1–10 guests</li>
+              <li>${p.price != null ? 'Price per person' : 'Charged by the winery price list'}</li>
+            </ul>
+            <div class="foot">
+              ${p.price != null
+                ? `<div class="price">€${p.price} <small>/ person</small></div>`
+                : `<div class="price">Custom price</div>`}
+              ${featured
+                ? `<button class="pill pill-light pill-sm" data-action="pick-pkg" data-id="${p.id}">Book</button>`
+                : `<button class="link-btn" data-action="pick-pkg" data-id="${p.id}">Book →</button>`}
+            </div>
+          </article>`;
+        }).join('')}
+      </div>
+    </section>
 
-    <div style="margin-top:24px;padding:16px;background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);text-align:center;">
-      <div style="font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;">Opening hours</div>
-      <div style="font-size:13px;color:var(--ink-mid);">Mon – Sat · 12:00 – 19:00</div>
-      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Last tasting at 18:00</div>
-    </div>
+    <section class="home-section" id="how">
+      <div class="section-head"><h2>Three steps to the cellar</h2></div>
+      <div class="steps3">
+        <div><div class="n">1</div><h4>Pick a tasting</h4><p>Each tasting shows what's poured and how long it lasts.</p></div>
+        <div><div class="n">2</div><h4>Choose date & guests</h4><p>Only free slots are shown, so what you see is what you can book.</p></div>
+        <div><div class="n">3</div><h4>Get your confirmation</h4><p>We confirm your request by email within 24 hours.</p></div>
+      </div>
+    </section>
 
-    <div style="margin-top:12px;text-align:center;padding:12px 0;">
-      <button class="btn btn-secondary" data-action="admin-entry" style="font-size:10px;">Staff login →</button>
-    </div>
-  </div>`;
+    <section class="home-section">
+      <div class="status-strip">
+        <div>
+          <div class="t">Already booked?</div>
+          <div class="s">Check your reservation status or send us a message.</div>
+        </div>
+        <button class="pill pill-ghost pill-sm" data-nav="my-bookings">My bookings →</button>
+      </div>
+    </section>
+
+    <section class="home-section" id="visit">
+      <div class="find-card">
+        <div>
+          <h2>Find us</h2>
+          <p>Tell us about allergies or accessibility needs when you book and we'll prepare.</p>
+        </div>
+        <div class="find-col">
+          <div class="k">Address</div>
+          <div class="v">Roškići 10<br>Kaštelir, Croatia<br><a href="https://www.google.com/maps/search/?api=1&query=Cossetto+winery+Ro%C5%A1ki%C4%87i+10+Ka%C5%A1telir" target="_blank" rel="noopener">Open in Maps →</a></div>
+        </div>
+        <div class="find-col">
+          <div class="k">Tastings</div>
+          <div class="v">Mon – Sat<br>12:00 – 19:00<br><span style="color:var(--ink-soft);">Last tasting at 18:00</span></div>
+        </div>
+        <div class="find-col">
+          <div class="k">Contact</div>
+          <div class="v"><a href="mailto:info@cossetto.com.hr">info@cossetto.com.hr</a><br><span style="color:var(--ink-soft);">Groups over 10: email us</span></div>
+        </div>
+      </div>
+    </section>
+  </main>`;
 }
 
 // ─── Book: Date ───────────────────────────────────────────────────
@@ -732,7 +818,6 @@ function renderBookDate() {
     const hasSlots = !!state.slotsData[key] && state.slotsData[key].length > 0;
     const isSel = state.booking.date === key;
     const isPast = new Date(year, month, d) < new Date(_today.getFullYear(), _today.getMonth(), _today.getDate());
-    const isSunday = new Date(year, month, d).getDay() === 0;
     const isToday = key === _todayKey;
     let cls = 'cal-day-cell';
     if (isPast || !hasSlots) cls += ' disabled';
@@ -742,26 +827,22 @@ function renderBookDate() {
     cells += `<div class="${cls}" data-date="${key}">${d}</div>`;
   }
 
-  const _now = new Date();
-  const _nowKey = dateKey(_now.getFullYear(), _now.getMonth(), _now.getDate());
-  const _nowHHMM = `${String(_now.getHours()).padStart(2,'0')}:${String(_now.getMinutes()).padStart(2,'0')}`;
   let slots = state.booking.date ? (state.slotsData[state.booking.date] || []) : [];
-  if (state.booking.date === _nowKey) slots = slots.filter(t => t > _nowHHMM);
+  if (state.booking.date === _todayKey) slots = slots.filter(t => t > nowHHMM());
+  const atStart = year === _today.getFullYear() && month === _today.getMonth();
 
   return `
   ${guestHeader('book-date')}
-  <div class="content">
-    <div class="steps">
-      <div class="step-dot active">1</div>
-      <div class="step-line"></div>
-      <div class="step-dot">2</div>
-      <div class="step-line"></div>
-      <div class="step-dot">3</div>
+  <main class="content">
+    <div class="page-head">
+      <div class="eyebrow">Book a tasting · Step 1 of 3</div>
+      <h1 class="page-title">Choose your <em>date.</em></h1>
     </div>
+    ${steps(1)}
     <div class="section-label">Select a date</div>
     <div class="card">
       <div class="cal-header">
-        <button class="cal-nav" data-action="cal-prev" ${year === new Date().getFullYear() && month === new Date().getMonth() ? 'disabled style="opacity:0.3;cursor:default;"' : ''}>‹</button>
+        <button class="cal-nav" data-action="cal-prev" ${atStart ? 'disabled style="opacity:0.3;cursor:default;"' : ''}>‹</button>
         <div class="cal-month">${monthName(m)}</div>
         <button class="cal-nav" data-action="cal-next">›</button>
       </div>
@@ -769,13 +850,9 @@ function renderBookDate() {
         ${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d => `<div class="cal-dh">${d}</div>`).join('')}
         ${cells}
       </div>
-      <div style="display:flex;gap:12px;margin-top:12px;">
-        <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);">
-          <span style="width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Available
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);">
-          <span style="width:8px;height:8px;border-radius:50%;background:var(--cream-deeper);display:inline-block;"></span> Unavailable
-        </div>
+      <div class="legend">
+        <span><i style="background:var(--gold);border-radius:50%;width:7px;height:7px;"></i> Available</span>
+        <span><i style="background:var(--cream-deeper);border-radius:50%;width:7px;height:7px;"></i> Unavailable</span>
       </div>
     </div>
 
@@ -787,51 +864,50 @@ function renderBookDate() {
         const sel = state.booking.time === t;
         return `<div class="time-slot ${!avail ? 'booked' : sel ? 'selected' : ''}" data-time="${t}">${t}</div>`;
       }).join('')}
-    </div>` : `<div style="padding:16px 0;font-size:13px;color:var(--ink-soft);">Select a date to see available times.</div>`}
+    </div>` : `<p class="hint" style="padding:16px 0;">Select a date to see available times.</p>`}
 
-    <button class="btn btn-primary" data-action="next-step" style="margin-top:20px;"
+    <button class="btn btn-primary" data-action="next-step" style="margin-top:28px;"
       ${!state.booking.date || !state.booking.time ? 'disabled' : ''}>
       Continue →
     </button>
-  </div>`;
+  </main>`;
 }
 
 // ─── Book: Details ────────────────────────────────────────────────
 function renderBookDetails() {
+  const selPkg = packages.find(p => p.id === state.booking.package);
   return `
   ${guestHeader('book-date')}
-  <div class="content">
-    <div class="steps">
-      <div class="step-dot done">✓</div>
-      <div class="step-line done"></div>
-      <div class="step-dot active">2</div>
-      <div class="step-line"></div>
-      <div class="step-dot">3</div>
+  <main class="content">
+    <div class="page-head">
+      <div class="eyebrow">Book a tasting · Step 2 of 3</div>
+      <h1 class="page-title">Your <em>details.</em></h1>
     </div>
+    ${steps(2)}
 
-    <div class="section-label">Choose package</div>
+    <div class="section-label">Choose your tasting</div>
     <div class="pkg-grid">
       ${packages.map(p => `
       <div class="pkg-card ${state.booking.package === p.id ? 'selected' : ''}" data-pkg="${p.id}">
-        <div class="pkg-name">${p.name}</div>
-        <div class="pkg-desc">${p.description}</div>
-        ${p.price != null ? `<div class="pkg-price">€${p.price} <span>/ person</span></div>` : ''}
+        <div class="pkg-name">${esc(p.name)}</div>
+        <div class="pkg-desc">${esc(p.description)}</div>
+        ${p.price != null ? `<div class="pkg-price">€${p.price} <span>/ person</span></div>` : `<div class="pkg-price" style="font-size:16px;">Custom price</div>`}
       </div>`).join('')}
     </div>
 
-    <div class="section-label">Your details</div>
-    <div class="card">
+    <div class="section-label">About you</div>
+    <div class="card" style="padding:22px;">
       <div class="form-group">
-        <label>Full name</label>
-        <input type="text" id="f-name" value="${state.booking.name}" placeholder="Enter your full name">
+        <label for="f-name">Full name</label>
+        <input type="text" id="f-name" value="${esc(state.booking.name)}" placeholder="Enter your full name">
       </div>
       <div class="form-group">
-        <label>Email</label>
-        <input type="email" id="f-email" value="${state.booking.email}" placeholder="Enter your email address">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" value="${esc(state.booking.email)}" placeholder="Enter your email address">
       </div>
       <div class="form-group">
-        <label>Phone (optional)</label>
-        <input type="tel" id="f-phone" value="${state.booking.phone}" placeholder="+385 91 000 0000">
+        <label for="f-phone">Phone (optional)</label>
+        <input type="tel" id="f-phone" value="${esc(state.booking.phone)}" placeholder="+385 91 000 0000">
       </div>
       <div class="form-group">
         <label>Number of guests</label>
@@ -839,35 +915,28 @@ function renderBookDetails() {
           <button data-action="guests-minus">−</button>
           <div class="counter-val" id="guests-val">${state.booking.guests}</div>
           <button data-action="guests-plus">+</button>
-          <span style="font-size:12px;color:var(--ink-soft);"><b>(max 10)</b></span>
+          <span class="hint">max 10</span>
         </div>
-        <span style="font-size:12px;color:var(--ink-soft);">Parties larger than 10 contact us <b>info@cossetto.com.hr</b></span>
+        <div class="hint" style="margin-top:8px;">For parties larger than 10, contact us at <a href="mailto:info@cossetto.com.hr">info@cossetto.com.hr</a></div>
       </div>
       <div class="form-group" style="margin-bottom:0">
-        <label>Special requests</label>
-        <textarea id="f-notes" placeholder="Dietary requirements, allergies, occasion...">${state.booking.notes}</textarea>
+        <label for="f-notes">Special requests</label>
+        <textarea id="f-notes" placeholder="Dietary requirements, allergies, occasion...">${esc(state.booking.notes)}</textarea>
       </div>
     </div>
 
-    <div style="background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);padding:14px 16px;margin-top:4px;margin-bottom:4px;">
-      <div style="font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;">Summary</div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
-        <span style="color:var(--ink-soft);">Date</span>
-        <span>${fmtDate(state.booking.date)} · ${state.booking.time}</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;">
-        <span style="color:var(--ink-soft);">Package</span>
-        <span>${state.booking.package ? packages.find(p => p.id === state.booking.package)?.name || '—' : '—'}</span>
-      </div>
+    <div class="confirm-detail" style="margin-top:12px;">
+      <div class="cd-row"><span class="cd-label">Date</span><span class="cd-value">${fmtDate(state.booking.date)} · ${state.booking.time}</span></div>
+      <div class="cd-row"><span class="cd-label">Tasting</span><span class="cd-value">${selPkg ? esc(selPkg.name) : '—'}</span></div>
     </div>
 
-    <button class="btn btn-primary" data-action="submit-booking" style="margin-top:16px;">
+    <button class="btn btn-primary" data-action="submit-booking" style="margin-top:8px;">
       Send reservation request
     </button>
-    <button class="btn btn-secondary" data-action="back-step" style="margin-top:8px;width:100%;justify-content:center;">
+    <button class="btn btn-secondary" data-action="back-step" style="margin-top:10px;width:100%;">
       ← Back
     </button>
-  </div>`;
+  </main>`;
 }
 
 // ─── Confirm ──────────────────────────────────────────────────────
@@ -876,158 +945,151 @@ function renderConfirm() {
   const pkg = packages.find(p => p.id === b.package);
   return `
   ${guestHeader('home')}
-  <div class="content">
-    <div class="steps">
-      <div class="step-dot done">✓</div>
-      <div class="step-line done"></div>
-      <div class="step-dot done">✓</div>
-      <div class="step-line done"></div>
-      <div class="step-dot done">✓</div>
-    </div>
-    <div class="confirm-icon">🍷</div>
-    <div class="confirm-title">Request sent</div>
-    <div class="confirm-msg">Thank you, ${b.name.split(' ')[0] || 'Guest'}. Your reservation request has been received. We'll confirm within 24 hours.</div>
+  <main class="content">
+    ${steps(4)}
+    <div class="confirm-icon">✓</div>
+    <div class="confirm-title">Request <em>sent.</em></div>
+    <div class="confirm-msg">Thank you, ${esc(b.name.split(' ')[0] || 'Guest')}. Your reservation request has been received.<br>We'll confirm within 24 hours.</div>
     <div class="confirm-detail">
       <div class="cd-row"><span class="cd-label">Date</span><span class="cd-value">${fmtDate(b.date)}</span></div>
       <div class="cd-row"><span class="cd-label">Time</span><span class="cd-value">${b.time}</span></div>
-      <div class="cd-row"><span class="cd-label">Package</span><span class="cd-value">${pkg ? pkg.name : '—'}</span></div>
+      <div class="cd-row"><span class="cd-label">Tasting</span><span class="cd-value">${pkg ? esc(pkg.name) : '—'}</span></div>
       <div class="cd-row"><span class="cd-label">Guests</span><span class="cd-value">${b.guests} persons</span></div>
-      ${pkg?.price != null ? `<div class="cd-row"><span class="cd-label">Total estimate</span><span class="cd-value" style="color:var(--wine);">€${pkg.price * b.guests}</span></div>` : ''}
+      ${pkg?.price != null ? `<div class="cd-row"><span class="cd-label">Total estimate</span><span class="cd-value" style="color:var(--gold);">€${pkg.price * b.guests}</span></div>` : ''}
     </div>
-    <div style="padding:12px 14px;background:var(--green-light);border-radius:var(--radius-lg);margin-bottom:20px;font-size:12px;color:var(--green);line-height:1.5;">
-      To track your reservation status, go to <strong>My Bookings</strong> and enter the email address you used to book.
+    <div class="notice notice-ok" style="margin-bottom:22px;">
+      To track your reservation, open <strong>My bookings</strong> and enter the email address you used to book.
     </div>
     <button class="btn btn-primary" data-action="go-home">Back to home</button>
-  </div>`;
+  </main>`;
 }
 
 // ─── My Bookings (OTP auth) ───────────────────────────────────────
 function renderMyBookings() {
-  if (state.guestSession) {
-    return renderMyBookingsList();
-  }
-  if (state.guestOtpSent) {
-    return renderMyBookingsOtpEntry();
-  }
+  if (state.guestSession) return renderMyBookingsList();
+  if (state.guestOtpSent) return renderMyBookingsOtpEntry();
   return renderMyBookingsEmailEntry();
 }
 
 function renderMyBookingsEmailEntry() {
   return `
   ${guestHeader('my-bookings')}
-  <div class="content">
-    <div style="text-align:center;padding:32px 0 16px;">
-      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:44px;color:var(--wine);margin-bottom:12px;">◈</div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;color:var(--ink);margin-bottom:8px;">My reservations</div>
-      <div style="font-size:12px;color:var(--ink-soft);line-height:1.6;">Enter your email to receive a verification code<br>and view your booking status.</div>
-    </div>
-    <div class="card">
-      <div class="form-group" style="margin-bottom:12px;">
-        <label>Email address</label>
-        <input type="email" id="otp-email" value="${state.guestOtpEmail}" placeholder="The email you used to book">
+  <main class="wrap">
+    <div class="panel">
+      <div class="panel-icon">◈</div>
+      <div class="panel-title">My reservations</div>
+      <div class="panel-sub">Enter the email you booked with. We'll send you a link to view your bookings and message us.</div>
+      <div class="form-group">
+        <label for="otp-email">Email address</label>
+        <input type="email" id="otp-email" value="${esc(state.guestOtpEmail)}" placeholder="The email you used to book">
       </div>
-      <button class="btn btn-primary" data-action="send-otp">Send authorization link</button>
+      <button class="btn btn-primary" data-action="send-otp">Send sign-in link</button>
     </div>
-  </div>`;
+  </main>`;
 }
 
 function renderMyBookingsOtpEntry() {
   return `
   ${guestHeader('my-bookings')}
-  <div class="content">
-    <div style="text-align:center;padding:32px 0 16px;">
-      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:44px;color:var(--wine);margin-bottom:12px;">✉</div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;color:var(--ink);margin-bottom:8px;">Check your email</div>
-      <div style="font-size:12px;color:var(--ink-soft);line-height:1.7;">We sent a link to<br><strong style="color:var(--ink);">${state.guestOtpEmail}</strong><br>Click it to view your reservations. (Check your spam/junk folder)</div>
+  <main class="wrap">
+    <div class="panel">
+      <div class="panel-icon">✉</div>
+      <div class="panel-title">Check your email</div>
+      <div class="panel-sub">We sent a link to <strong style="color:var(--ink);">${esc(state.guestOtpEmail)}</strong>. Click it to view your reservations — and check your spam folder if it isn't there.<br><br>The link expires in 1 hour.</div>
+      <button class="btn btn-secondary" data-action="resend-otp" style="width:100%;">← Use a different email</button>
     </div>
-    <div class="card" style="text-align:center;padding:20px 16px;">
-      <div style="font-size:11px;color:var(--ink-soft);margin-bottom:14px;">The link expires in 1 hour.</div>
-      <button class="btn btn-secondary" data-action="resend-otp" style="font-size:10px;">← Use a different email</button>
-    </div>
-  </div>`;
+  </main>`;
 }
 
 function renderMyBookingsList() {
   const my = state.myBookings;
   return `
   ${guestHeader('my-bookings')}
-  <div class="content">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;margin-bottom:10px;">
-      <div class="section-label" style="margin:0;">Your reservations</div>
-      <button class="btn btn-secondary" data-action="guest-signout" style="font-size:10px;padding:6px 12px;">Sign out</button>
+  <main class="content">
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div class="eyebrow">My bookings</div>
+        <h1 class="page-title">Your <em>reservations.</em></h1>
+      </div>
+      <button class="btn btn-secondary" data-action="guest-signout">Sign out</button>
     </div>
+    <div style="margin-top:24px;">
     ${my.length === 0 ? `
-    <div style="padding:32px 0;text-align:center;">
-      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:12px;">No reservations found for this email.</div>
-      <a href="#" data-action="go-book" style="color:var(--wine);font-size:13px;">Book a tasting →</a>
-    </div>` :
+      <div class="card" style="text-align:center;padding:36px 20px;">
+        <p class="hint" style="margin-bottom:14px;">No reservations found for this email.</p>
+        <button class="pill pill-wine pill-sm" data-action="go-book">Book a tasting →</button>
+      </div>` :
       my.map(r => {
         const replies = r.replies || [];
         return `
         <div class="card">
           <div class="booking-row">
             <div>
-              <div class="booking-name">${r.pkg} tasting</div>
+              <div class="booking-name">${esc(r.pkg)} tasting</div>
               <div class="booking-meta">${fmtDate(r.date)} · ${r.time}</div>
-              <div class="booking-meta">${r.guests} guests${r.notes ? ' · ' + r.notes : ''}</div>
+              <div class="booking-meta">${r.guests} guests${r.notes ? ' · ' + esc(r.notes) : ''}</div>
             </div>
             ${statusBadge(r.status)}
           </div>
-          ${r.status === 'confirmed' ? `<div style="margin-top:10px;padding:8px 10px;background:var(--green-light);border-radius:2px;font-size:11px;color:var(--green);">Your tasting is confirmed. See you soon!</div>` : ''}
-          ${r.status === 'declined' ? `<div style="margin-top:10px;padding:8px 10px;background:var(--red-light);border-radius:2px;font-size:11px;color:#7a1a1a;">Unfortunately this slot is not available. Please book another date.</div>` : ''}
-          <div style="margin-top:10px;border-top:1px solid var(--cream-deeper);padding-top:10px;">
-            <div style="font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;">${replies.length > 0 ? 'Conversation' : 'Message the winery'}</div>
-            ${replies.map(rep => {
-              const isGuest = rep.from === 'guest';
-              return `<div style="display:flex;flex-direction:column;align-items:${isGuest ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
-                <div style="max-width:85%;background:${isGuest ? 'var(--wine)' : 'var(--cream-dark)'};color:${isGuest ? 'var(--cream)' : 'var(--ink)'};border-radius:var(--radius);padding:8px 10px;">
-                  <div style="font-size:11px;font-weight:500;opacity:0.7;margin-bottom:3px;">${isGuest ? 'You' : 'Cossetto winery'}</div>
-                  <div style="font-size:12px;line-height:1.5;">${rep.message}</div>
-                </div>
-                <div style="font-size:10px;color:var(--ink-soft);margin-top:3px;">${rep.sentAt ? new Date(rep.sentAt).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : ''}</div>
-              </div>`;
-            }).join('')}
-            <div style="margin-top:8px;">
-              <textarea id="guest-reply-${r.id}" placeholder="${replies.length > 0 ? 'Write a reply…' : 'Questions or changes to your booking? Write to us…'}" rows="2"
-                style="width:100%;box-sizing:border-box;font-size:12px;padding:8px 10px;border:1px solid var(--cream-deeper);border-radius:var(--radius);background:var(--cream);color:var(--ink);resize:none;font-family:inherit;line-height:1.4;"></textarea>
-              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
-                <button class="btn btn-primary" data-action="send-guest-reply" data-id="${r.id}" style="padding:8px 16px;">Send</button>
-              </div>
+          ${r.status === 'confirmed' ? `<div class="notice notice-ok">Your tasting is confirmed. See you soon!</div>` : ''}
+          ${r.status === 'declined' ? `<div class="notice notice-bad">Unfortunately this slot is not available. Please book another date.</div>` : ''}
+          <div class="thread">
+            <div class="section-label" style="margin:0 0 10px;">${replies.length > 0 ? 'Conversation' : 'Message the winery'}</div>
+            ${thread(replies, { guestView: true })}
+            <textarea id="guest-reply-${r.id}" rows="2" style="min-height:64px;" placeholder="${replies.length > 0 ? 'Write a reply…' : 'Questions or changes to your booking? Write to us…'}"></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+              <button class="pill pill-wine pill-sm" data-action="send-guest-reply" data-id="${r.id}">Send</button>
             </div>
           </div>
         </div>`;
       }).join('')}
-  </div>`;
+    </div>
+  </main>`;
 }
 
 // ─── Admin Login ──────────────────────────────────────────────────
 function renderAdminLogin() {
   return `
-  <div class="header" style="padding:32px 24px 24px;">
-    <div class="header-ornament">Staff Access</div>
-    <div class="header-title">Cossetto winery</div>
-    <div class="header-sub">Administration</div>
-  </div>
-  <div class="login-wrap">
-    <div class="login-ornament">⬡</div>
-    <div class="login-title">Admin login</div>
-    <div class="login-sub">Reserved for estate staff</div>
-    <div class="login-form">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#" class="wordmark" data-action="go-home">COSSETTO<small>Staff access</small></a>
+      <div class="topbar-actions">
+        <button class="pill pill-ghost pill-sm" data-action="go-home">← Guest view</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="panel">
+      <div class="panel-icon">⬡</div>
+      <div class="panel-title">Admin login</div>
+      <div class="panel-sub">Reserved for winery staff.</div>
       <div class="form-group">
-        <label>Username</label>
+        <label for="admin-user">Username</label>
         <input type="text" id="admin-user" placeholder="admin" autocomplete="username">
       </div>
       <div class="form-group">
-        <label>Password</label>
+        <label for="admin-pass">Password</label>
         <input type="password" id="admin-pass" placeholder="Enter password" autocomplete="current-password">
       </div>
-      <button class="btn btn-primary" data-action="do-login" style="margin-top:4px;">Sign in</button>
-      <button class="btn btn-secondary" data-action="go-home" style="margin-top:12px;width:100%;justify-content:center;font-size:10px;">← Back to guest view</button>
+      <button class="btn btn-primary" data-action="do-login" style="margin-top:6px;">Sign in</button>
+    </div>
+  </main>`;
+}
+
+// ─── Admin Overview ───────────────────────────────────────────────
+function scheduleRow(r, finished) {
+  return `
+  <div class="card" style="padding:14px 18px;${finished ? 'opacity:0.45;' : ''}">
+    <div style="display:flex;align-items:center;gap:16px;min-width:0;">
+      <div style="font-family:var(--serif);font-size:26px;font-weight:300;color:${finished ? 'var(--ink-soft)' : 'var(--gold)'};white-space:nowrap;">${r.time}</div>
+      <div style="min-width:0;">
+        <div class="booking-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${finished ? 'text-decoration:line-through;color:var(--ink-soft);' : ''}">${esc(r.name)}</div>
+        <div class="booking-meta">${esc(r.pkg)} · ${r.guests} guest${r.guests !== 1 ? 's' : ''}${r.notes ? ' · <em>' + esc(r.notes) + '</em>' : ''}</div>
+      </div>
     </div>
   </div>`;
 }
 
-// ─── Admin Overview ───────────────────────────────────────────────
 function renderAdminOverview() {
   const all = state.adminReservations;
   const pending = all.filter(r => r.status === 'pending');
@@ -1037,137 +1099,80 @@ function renderAdminOverview() {
   const _tom = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate() + 1);
   const tomorrowKey = dateKey(_tom.getFullYear(), _tom.getMonth(), _tom.getDate());
 
-  const confirmed = all.filter(r => r.status === 'confirmed');
   const tastingsToday = all.filter(r => r.date === todayKey && r.status === 'confirmed');
   const tastingsTomorrow = all.filter(r => r.date === tomorrowKey && r.status === 'confirmed');
   const guestsToday = tastingsToday.reduce((a, r) => a + r.guests, 0);
 
+  const pendingToday    = pending.filter(r => r.date === todayKey);
+  const pendingTomorrow = pending.filter(r => r.date === tomorrowKey);
+  const pendingOther    = pending.filter(r => r.date !== todayKey && r.date !== tomorrowKey);
+  const tab = state.adminPendingTab;
+  const pendingList = tab === 'today' ? pendingToday : tab === 'tomorrow' ? pendingTomorrow : pendingOther;
+  const emptyMsg = tab === 'today' ? 'No pending approvals for today.' : tab === 'tomorrow' ? 'No pending approvals for tomorrow.' : 'No pending approvals for other days.';
+
+  let schedule = '';
+  if (tab === 'today') {
+    const nowMins = _now.getHours() * 60 + _now.getMinutes();
+    const list = tastingsToday.slice().sort((a, b) => a.time.localeCompare(b.time));
+    schedule = `
+      <div class="section-label">Today's schedule</div>
+      ${list.length === 0 ? `<p class="hint">No confirmed bookings for today.</p>` :
+        list.map(r => {
+          const pkg = packages.find(p => p.id === r.pkg_id);
+          const duration = pkg?.duration_minutes || 60;
+          const [h, m] = r.time.split(':').map(Number);
+          return scheduleRow(r, (h * 60 + m + duration) <= nowMins);
+        }).join('')}`;
+  } else if (tab === 'tomorrow') {
+    const list = tastingsTomorrow.slice().sort((a, b) => a.time.localeCompare(b.time));
+    schedule = `
+      <div class="section-label">Tomorrow's schedule</div>
+      ${list.length === 0 ? `<p class="hint">No confirmed bookings for tomorrow.</p>` : list.map(r => scheduleRow(r, false)).join('')}`;
+  }
+
   return `
   ${adminHeader('admin-overview')}
-  <div class="content">
-    <div class="section-label" style="margin-top:20px;">At a glance</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
-      <div style="background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);padding:14px;">
-        <div style="font-size:28px;font-weight:500;color:var(--wine);">${tastingsToday.length}</div>
-        <div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">Tastings today</div>
-      </div>
-      <div style="background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);padding:14px;">
-        <div style="font-size:28px;font-weight:500;color:var(--ink);">${tastingsTomorrow.length}</div>
-        <div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">Tastings tomorrow</div>
-      </div>
-      <div style="background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);padding:14px;">
-        <div style="font-size:28px;font-weight:500;color:var(--gold);">${guestsToday}</div>
-        <div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">Total guests today</div>
-      </div>
-      <div style="background:#fff;border:1px solid var(--cream-deeper);border-radius:var(--radius-lg);padding:14px;">
-        <div style="font-size:28px;font-weight:500;color:var(--green);">${pending.length}</div>
-        <div style="font-size:11px;color:var(--ink-soft);margin-top:2px;">Pending</div>
-      </div>
+  <main class="content wide">
+    <div class="page-head">
+      <div class="eyebrow">Reservation management</div>
+      <h1 class="page-title">At a <em>glance.</em></h1>
+    </div>
+    <div class="stat-grid" style="margin-top:24px;">
+      <div class="stat"><div class="stat-num" style="color:var(--gold);">${tastingsToday.length}</div><div class="stat-label">Tastings today</div></div>
+      <div class="stat"><div class="stat-num">${tastingsTomorrow.length}</div><div class="stat-label">Tastings tomorrow</div></div>
+      <div class="stat"><div class="stat-num">${guestsToday}</div><div class="stat-label">Total guests today</div></div>
+      <div class="stat"><div class="stat-num" style="color:var(--amber);">${pending.length}</div><div class="stat-label">Pending</div></div>
     </div>
 
-    ${(() => {
-      const pendingToday    = pending.filter(r => r.date === todayKey);
-      const pendingTomorrow = pending.filter(r => r.date === tomorrowKey);
-      const pendingOther    = pending.filter(r => r.date !== todayKey && r.date !== tomorrowKey);
-      const tab = state.adminPendingTab;
-      const active = 'background:var(--wine);color:var(--cream);border-color:var(--wine);';
-      const pendingList = tab === 'today' ? pendingToday : tab === 'tomorrow' ? pendingTomorrow : pendingOther;
-      const emptyMsg = tab === 'today' ? 'No pending approvals for today.' : tab === 'tomorrow' ? 'No pending approvals for tomorrow.' : 'No pending approvals for other days.';
-      return `
-      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" data-action="pending-tab-today" style="${tab === 'today' ? active : ''} font-size:10px;padding:6px 12px;">
-          Today <span style="margin-left:4px;opacity:0.7;">${pendingToday.length}</span>
-        </button>
-        <button class="btn btn-secondary" data-action="pending-tab-tomorrow" style="${tab === 'tomorrow' ? active : ''} font-size:10px;padding:6px 12px;">
-          Tomorrow <span style="margin-left:4px;opacity:0.7;">${pendingTomorrow.length}</span>
-        </button>
-        <button class="btn btn-secondary" data-action="pending-tab-other" style="${tab === 'other' ? active : ''} font-size:10px;padding:6px 12px;">
-          Other days <span style="margin-left:4px;opacity:0.7;">${pendingOther.length}</span>
-        </button>
-      </div>
-      <div class="section-label">Pending approval (${pendingList.length})</div>
-      ${pendingList.length === 0 ? `<p style="font-size:13px;color:var(--ink-soft);padding:8px 0;">${emptyMsg}</p>` : pendingList.map(r => adminResCard(r)).join('')}`;
-    })()}
+    <div style="display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;">
+      <button class="chip ${tab === 'today' ? 'active' : ''}" data-action="pending-tab-today">Today <span>${pendingToday.length}</span></button>
+      <button class="chip ${tab === 'tomorrow' ? 'active' : ''}" data-action="pending-tab-tomorrow">Tomorrow <span>${pendingTomorrow.length}</span></button>
+      <button class="chip ${tab === 'other' ? 'active' : ''}" data-action="pending-tab-other">Other days <span>${pendingOther.length}</span></button>
+    </div>
+    <div class="section-label">Pending approval (${pendingList.length})</div>
+    ${pendingList.length === 0 ? `<p class="hint">${emptyMsg}</p>` : pendingList.map(r => adminResCard(r)).join('')}
 
-    ${(() => {
-      const tab = state.adminPendingTab;
-      if (tab === 'today') {
-        const todayAll = all.filter(r => r.date === todayKey && r.status === 'confirmed').sort((a, b) => a.time.localeCompare(b.time));
-        const nowMins = _now.getHours() * 60 + _now.getMinutes();
-        return `
-        <div class="section-label">Today's schedule</div>
-        ${todayAll.length === 0 ? `<p style="font-size:13px;color:var(--ink-soft);padding:8px 0;">No confirmed bookings for today.</p>` :
-          todayAll.map(r => {
-            const pkg = packages.find(p => p.id === r.pkg_id);
-            const duration = pkg?.duration_minutes || 60;
-            const [h, m] = r.time.split(':').map(Number);
-            const finished = (h * 60 + m + duration) <= nowMins;
-            return `
-            <div class="card" style="padding:12px 14px;${finished ? 'opacity:0.45;' : ''}">
-              <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-                <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:${finished ? 'var(--ink-soft)' : 'var(--wine)'};white-space:nowrap;">${r.time}</div>
-                <div style="min-width:0;">
-                  <div class="booking-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${finished ? 'text-decoration:line-through;color:var(--ink-soft);' : ''}">${r.name}</div>
-                  <div class="booking-meta">${r.pkg} · ${r.guests} guest${r.guests !== 1 ? 's' : ''}${r.notes ? ' · <em>' + r.notes + '</em>' : ''}</div>
-                </div>
-              </div>
-            </div>`;
-          }).join('')}`;
-      } else if (tab === 'tomorrow') {
-        const tomorrowAll = all.filter(r => r.date === tomorrowKey && r.status === 'confirmed').sort((a, b) => a.time.localeCompare(b.time));
-        return `
-        <div class="section-label">Tomorrow's schedule</div>
-        ${tomorrowAll.length === 0 ? `<p style="font-size:13px;color:var(--ink-soft);padding:8px 0;">No confirmed bookings for tomorrow.</p>` :
-          tomorrowAll.map(r => `
-          <div class="card" style="padding:12px 14px;">
-            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-              <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--wine);white-space:nowrap;">${r.time}</div>
-              <div style="min-width:0;">
-                <div class="booking-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.name}</div>
-                <div class="booking-meta">${r.pkg} · ${r.guests} guest${r.guests !== 1 ? 's' : ''}${r.notes ? ' · <em>' + r.notes + '</em>' : ''}</div>
-              </div>
-            </div>
-          </div>`).join('')}`;
-      }
-      return '';
-    })()}
-
-    <button class="btn btn-secondary" data-action="admin-logout" style="margin-top:20px;width:100%;justify-content:center;font-size:10px;">Sign out</button>
-  </div>`;
+    ${schedule}
+  </main>`;
 }
 
 function adminResCard(r) {
   const replies = r.replies || [];
   const hasReplies = replies.length > 0;
-
-  const repliesHtml = hasReplies ? `
-    <div style="margin-top:10px;border-top:1px solid var(--cream-deeper);padding-top:10px;">
-      ${replies.map(rep => {
-        const isGuest = rep.from === 'guest';
-        return `<div style="display:flex;flex-direction:column;align-items:${isGuest ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
-          <div style="max-width:85%;background:${isGuest ? 'var(--wine)' : 'var(--cream-dark)'};border:1px solid ${isGuest ? 'var(--wine)' : 'var(--cream-deeper)'};border-radius:var(--radius);padding:8px 10px;">
-            <div style="font-size:11px;color:${isGuest ? 'rgba(253,247,240,0.7)' : 'var(--ink-soft)'};font-weight:500;margin-bottom:3px;">${isGuest ? r.name : 'Winery'}</div>
-            <div style="font-size:12px;color:${isGuest ? 'var(--cream)' : 'var(--ink)'};line-height:1.5;">${rep.message}</div>
-          </div>
-          <div style="font-size:10px;color:var(--ink-soft);margin-top:3px;">${rep.sentAt ? new Date(rep.sentAt).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}</div>
-        </div>`;
-      }).join('')}
-    </div>` : '';
-
   return `
   <div class="card" id="res-card-${r.id}">
     <div class="booking-row">
       <div>
-        <div class="booking-name">${r.name}</div>
-        <div class="booking-meta">${fmtDate(r.date)} · ${r.time} · ${r.pkg} · ${r.guests}p</div>
-        ${r.notes ? `<div class="booking-meta" style="font-style:italic;margin-top:2px;">"${r.notes}"</div>` : ''}
+        <div class="booking-name">${esc(r.name)}</div>
+        <div class="booking-meta">${fmtDate(r.date)} · ${r.time} · ${esc(r.pkg)} · ${r.guests}p</div>
+        ${r.notes ? `<div class="booking-meta" style="font-style:italic;">"${esc(r.notes)}"</div>` : ''}
       </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
         ${statusBadge(r.status)}
-        ${hasReplies ? `<span class="badge" style="background:#eef0fb;color:#3a3a8c;border:1px solid #c0c4e8;">⌁ Replied</span>` : ''}
+        ${hasReplies ? `<span class="badge badge-replied">⌁ Replied</span>` : ''}
       </div>
     </div>
-    ${repliesHtml}
+    ${hasReplies ? `<div class="thread">${thread(replies, { guestView: false, guestName: r.name })}</div>` : ''}
     <div class="action-row">
       ${r.status === 'pending' ? `
       <button class="btn btn-approve" data-action="approve" data-id="${r.id}">✓ Approve</button>
@@ -1185,21 +1190,18 @@ function renderAdminCalendar() {
   const firstDay = new Date(year, month, 1).getDay();
   const offset = (firstDay + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const _now = new Date();
-  const _todayKey = dateKey(_now.getFullYear(), _now.getMonth(), _now.getDate());
+  const _todayKey = todayKeyNow();
 
   let cells = '';
   for (let i = 0; i < offset; i++) cells += `<div class="cal-day-cell empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const key = dateKey(year, month, d);
     const bookings = getBookingsForDate(key);
-    const isSel = state.adminSelectedDay === key;
     const MAX = 3;
     let cls = 'cal-day-cell';
     if (bookings.length >= MAX) cls += ' full';
     else if (bookings.length > 0) cls += ' partial';
-    if (isSel) cls += ' selected';
+    if (state.adminSelectedDay === key) cls += ' selected';
     if (key === _todayKey) cls += ' today';
     cells += `<div class="${cls}" data-admin-date="${key}">${d}</div>`;
   }
@@ -1208,9 +1210,12 @@ function renderAdminCalendar() {
 
   return `
   ${adminHeader('admin-calendar')}
-  <div class="content">
-    <div class="section-label" style="margin-top:20px;">Monthly overview</div>
-    <div class="card">
+  <main class="content">
+    <div class="page-head">
+      <div class="eyebrow">Calendar</div>
+      <h1 class="page-title">Monthly <em>overview.</em></h1>
+    </div>
+    <div class="card" style="margin-top:24px;">
       <div class="cal-header">
         <button class="cal-nav" data-action="admin-cal-prev">‹</button>
         <div class="cal-month">${monthName(m)}</div>
@@ -1220,33 +1225,25 @@ function renderAdminCalendar() {
         ${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d => `<div class="cal-dh">${d}</div>`).join('')}
         ${cells}
       </div>
-      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);">
-          <span style="width:10px;height:10px;border-radius:2px;background:#f8e8e8;border:1px solid #d4aaaa;display:inline-block;"></span> Full
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);">
-          <span style="width:10px;height:10px;border-radius:2px;background:#fdf3e3;border:1px solid #e8c97a;display:inline-block;"></span> Partial
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);">
-          <span style="width:10px;height:10px;border-radius:2px;background:var(--cream-dark);border:1px solid var(--cream-deeper);display:inline-block;"></span> Open
-        </div>
+      <div class="legend">
+        <span><i style="background:var(--red-light);border:1px solid rgba(238,139,151,0.4);"></i> Full</span>
+        <span><i style="background:var(--amber-light);border:1px solid rgba(226,180,92,0.4);"></i> Partial</span>
+        <span><i style="background:transparent;border:1px solid var(--cream-deeper);"></i> Open</span>
       </div>
     </div>
 
     ${state.adminSelectedDay ? `
     <div class="section-label">${fmtDate(state.adminSelectedDay)}</div>
-    <div style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid var(--cream-deeper);">
-      ${['bookings','slots'].map(tab => {
-        const label = tab === 'bookings' ? `Bookings <span style="margin-left:4px;opacity:0.7;">${selBookings.length}</span>` : 'Time slots';
-        const active = state.adminCalTab === tab;
-        return `<button data-action="admin-cal-tab" data-tab="${tab}" style="background:none;border:none;padding:8px 16px;font-size:13px;font-family:inherit;cursor:pointer;border-bottom:${active ? '2px solid var(--wine)' : '2px solid transparent'};margin-bottom:-2px;color:${active ? 'var(--wine)' : 'var(--ink-soft)'};">${label}</button>`;
-      }).join('')}
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      ${['bookings','slots'].map(t => `
+        <button class="chip ${state.adminCalTab === t ? 'active' : ''}" data-action="admin-cal-tab" data-tab="${t}">
+          ${t === 'bookings' ? `Bookings <span>${selBookings.length}</span>` : 'Time slots'}
+        </button>`).join('')}
     </div>
     ${state.adminCalTab === 'bookings' ? `
-      ${selBookings.length === 0 ? `<p style="font-size:13px;color:var(--ink-soft);padding:8px 0;">No bookings on this day.</p>` :
-        selBookings.map(r => adminResCard(r)).join('')}
+      ${selBookings.length === 0 ? `<p class="hint">No bookings on this day.</p>` : selBookings.map(r => adminResCard(r)).join('')}
     ` : `
-      <div style="font-size:11px;color:var(--ink-soft);margin-bottom:8px;">Tap to toggle availability. Slots with reservations cannot be removed.</div>
+      <p class="hint" style="margin-bottom:12px;">Tap to toggle availability. Slots with reservations cannot be removed.</p>
       <div class="time-grid">
         ${(() => {
           const slotGuests = {};
@@ -1265,8 +1262,8 @@ function renderAdminCalendar() {
         })()}
       </div>
     `}
-    ` : `<div style="padding:20px 0;font-size:13px;color:var(--ink-soft);">Tap a day to see bookings.</div>`}
-  </div>`;
+    ` : `<p class="hint" style="padding:20px 0;">Tap a day to see bookings.</p>`}
+  </main>`;
 }
 
 // ─── Admin All ────────────────────────────────────────────────────
@@ -1279,19 +1276,22 @@ function renderAdminAll() {
 
   return `
   ${adminHeader('admin-all')}
-  <div class="content">
-    <div style="display:flex;gap:6px;margin-top:16px;flex-wrap:wrap;">
+  <main class="content">
+    <div class="page-head">
+      <div class="eyebrow">Reservations</div>
+      <h1 class="page-title">All <em>bookings.</em></h1>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;">
       ${['all','pending','confirmed','declined'].map(f => `
-      <button class="btn btn-secondary ${filter === f ? 'active' : ''}" data-filter="${f}"
-        style="${filter === f ? 'background:var(--wine);color:var(--cream);border-color:var(--wine);' : ''} font-size:10px;padding:6px 12px;">
+      <button class="chip ${filter === f ? 'active' : ''}" data-filter="${f}">
         ${f.charAt(0).toUpperCase() + f.slice(1)}
-        <span style="margin-left:4px;opacity:0.7;">${f === 'all' ? all.length : all.filter(r => r.status === f).length}</span>
+        <span>${f === 'all' ? all.length : all.filter(r => r.status === f).length}</span>
       </button>`).join('')}
     </div>
-    <div style="margin-top:12px;">
-      ${filtered.map(r => adminResCard(r)).join('')}
+    <div style="margin-top:16px;">
+      ${filtered.length === 0 ? `<p class="hint">No bookings here.</p>` : filtered.map(r => adminResCard(r)).join('')}
     </div>
-  </div>`;
+  </main>`;
 }
 
 // ─── Events ──────────────────────────────────────────────────────
@@ -1328,6 +1328,7 @@ function attachEvents() {
         state.view = target;
       }
       render();
+      window.scrollTo(0, 0);
     });
   });
 
@@ -1382,8 +1383,42 @@ function attachEvents() {
   });
 
   const actions = {
-    'go-book': () => { state.view = 'book-date'; render(); },
-    'go-home': () => { state.view = 'home'; render(); },
+    'go-book': () => { state.view = 'book-date'; render(); window.scrollTo(0, 0); },
+    'go-home': () => { state.view = 'home'; render(); window.scrollTo(0, 0); },
+    'go-anchor': (e) => {
+      const id = e.currentTarget.dataset.anchor;
+      if (state.view !== 'home') { state.view = 'home'; render(); }
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+    },
+    'pick-pkg': (e) => {
+      state.booking.package = e.currentTarget.dataset.id;
+      state.view = 'book-date'; render(); window.scrollTo(0, 0);
+    },
+    'quick-check': async () => {
+      const pkg = document.getElementById('qb-pkg')?.value;
+      const date = document.getElementById('qb-date')?.value;
+      const time = document.getElementById('qb-time')?.value;
+      const guests = parseInt(document.getElementById('qb-guests')?.value, 10);
+      if (pkg) state.booking.package = pkg;
+      if (guests) state.booking.guests = Math.min(10, Math.max(1, guests));
+      state.booking.date = null;
+      state.booking.time = null;
+      state.view = 'book-date';
+      if (!date) { render(); window.scrollTo(0, 0); return; }
+      if (date < todayKeyNow()) { render(); showToast('Please choose a future date'); return; }
+      const [y, m] = date.split('-').map(Number);
+      state.calMonth = new Date(y, m - 1, 1);
+      showProcessing(true);
+      try { await fetchSlotsForMonth(y, m - 1); } finally { showProcessing(false); }
+      window.scrollTo(0, 0);
+      let slots = state.slotsData[date] || [];
+      if (date === todayKeyNow()) slots = slots.filter(t => t > nowHHMM());
+      if (!slots.length) { render(); showToast('No free tastings that day — please pick another date'); return; }
+      state.booking.date = date;
+      if (time && slots.includes(time)) state.booking.time = time;
+      else if (time) showToast(`${time} isn't free — here are the available times`);
+      render();
+    },
     'go-my-bookings': () => { state.view = 'my-bookings'; render(); },
     'admin-entry': () => { state.view = 'admin-login'; render(); },
     'cal-prev': async () => {
@@ -1559,11 +1594,11 @@ function attachEvents() {
         const r = state.adminReservations.find(x => String(x.id) === String(id));
         if (!r) return;
         openModal(`
-          <div class="modal-title">${r.name}</div>
-          <div class="modal-sub">${fmtDate(r.date)} · ${r.time} · ${r.pkg} · ${r.guests} guests</div>
+          <div class="modal-title">${esc(r.name)}</div>
+          <div class="modal-sub">${fmtDate(r.date)} · ${r.time} · ${esc(r.pkg)} · ${r.guests} guests</div>
           <div class="form-group" style="margin-bottom:12px;">
             <label>Message to guest</label>
-            <textarea id="reply-msg" placeholder="Dear ${r.name.split(' ')[0]}, thank you for your reservation request..." style="min-height:100px;"></textarea>
+            <textarea id="reply-msg" placeholder="Dear ${esc(r.name.split(' ')[0])}, thank you for your reservation request..." style="min-height:100px;"></textarea>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-approve" onclick="(async()=>{
