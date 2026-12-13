@@ -134,6 +134,11 @@ input[type=text], input[type=email], input[type=tel], input[type=number], input[
 input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 input:focus, textarea:focus, select:focus { border-color: var(--wine-light); box-shadow: 0 0 0 3px rgba(196,74,89,0.15); }
 textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+/* No text cursor / focus ring when clicking normal text, buttons or links (keyboard focus still visible) */
+body { caret-color: transparent; -webkit-tap-highlight-color: transparent; }
+input, textarea, select { caret-color: var(--gold); }
+:focus:not(:focus-visible) { outline: none; }
+a:focus-visible, button:focus-visible, [data-action]:focus-visible, [data-nav]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .counter { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .counter button { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--bg); border-radius: 50%; font-size: 18px; color: var(--ink); display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
 .counter button:hover { border-color: var(--wine-light); }
@@ -728,7 +733,7 @@ function renderHome() {
     <section class="home-section" id="tastings">
       <div class="section-head">
         <h2>Choose your tasting</h2>
-        <p>Every tasting is led by our family in the cellar where the wines are made.</p>
+        <p>Every tasting is led by our family in our newly opened wine bar, with the possibility of a tour of the cellar.</p>
       </div>
       <div class="tastings">
         ${packages.map((p, i) => {
@@ -758,7 +763,7 @@ function renderHome() {
     </section>
 
     <section class="home-section" id="how">
-      <div class="section-head"><h2>Three steps to the cellar</h2></div>
+      <div class="section-head"><h2>Three steps to the tasting</h2></div>
       <div class="steps3">
         <div><div class="n">1</div><h4>Pick a tasting</h4><p>Each tasting shows what's poured and how long it lasts.</p></div>
         <div><div class="n">2</div><h4>Choose date & guests</h4><p>Only free slots are shown, so what you see is what you can book.</p></div>
