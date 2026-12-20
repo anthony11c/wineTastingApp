@@ -38,6 +38,63 @@ function formatDate(dateStr) {
   return `${d}/${m}/${y}`;
 }
 
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function weekdayDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+// Free slots closest to the requested date that still fit the party size.
+// Max 2 times per day, so the guest gets a choice of several days.
+async function findAlternativeSlots(reservation, count = 4) {
+  const todayLocal = new Date().toLocaleDateString('en-CA', { timeZone: WINERY_TZ });
+  const from = [addDays(reservation.date, -21), todayLocal].sort()[1];
+  const to = addDays(reservation.date, 183);   // up to ~6 months ahead (covers requests in the closed season)
+  if (to < from) return [];
+  const [{ data: slotRows }, { data: booked }] = await Promise.all([
+    supabase.from('available_slots').select('date, slots').gte('date', from).lte('date', to),
+    supabase.from('reservations').select('date, time, guests')
+      .gte('date', from).lte('date', to).in('status', ['confirmed', 'pending']),
+  ]);
+  const used = {};
+  for (const b of booked || []) used[`${b.date} ${b.time}`] = (used[`${b.date} ${b.time}`] || 0) + b.guests;
+  const now = Date.now();
+  const dayMs = 86400000;
+  const reqDay = Date.parse(reservation.date + 'T00:00:00Z');
+  const reqMin = /^\d\d:\d\d$/.test(reservation.time) ? +reservation.time.slice(0, 2) * 60 + +reservation.time.slice(3) : 15 * 60;
+  const candidates = [];
+  for (const row of slotRows || []) {
+    for (const time of row.slots || []) {
+      if (row.date === reservation.date && time === reservation.time) continue;
+      if (localSlotToUtcMs(row.date, time) <= now + 2 * 3600000) continue;          // at least 2h ahead
+      if ((used[`${row.date} ${time}`] || 0) + reservation.guests > SLOT_CAPACITY) continue;
+      const dayDiff = Math.round((Date.parse(row.date + 'T00:00:00Z') - reqDay) / dayMs);
+      const timeDiff = Math.abs(+time.slice(0, 2) * 60 + +time.slice(3) - reqMin);
+      candidates.push({ date: row.date, time, dayDiff, timeDiff });
+    }
+  }
+  // Closest day first (a later day wins a tie with an earlier one), then closest time.
+  candidates.sort((a, b) => Math.abs(a.dayDiff) - Math.abs(b.dayDiff) || b.dayDiff - a.dayDiff || a.timeDiff - b.timeDiff || a.time.localeCompare(b.time));
+  const perDay = {};
+  const picked = [];
+  for (const c of candidates) {
+    if ((perDay[c.date] || 0) >= 2) continue;
+    perDay[c.date] = (perDay[c.date] || 0) + 1;
+    picked.push({ date: c.date, time: c.time });
+    if (picked.length >= count) break;
+  }
+  return picked.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+}
+
 async function sendReplyEmail(reservation, message) {
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return;
   const { data: linkData } = await supabase.auth.admin.generateLink({
@@ -109,7 +166,7 @@ async function sendNewReservationNotification(reservation) {
   });
 }
 
-async function sendStatusEmail(reservation, status) {
+async function sendStatusEmail(reservation, status, { wasConfirmed = false, alternatives = [] } = {}) {
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return;
   const { data: linkData } = await supabase.auth.admin.generateLink({
     type: 'magiclink',
@@ -120,21 +177,40 @@ async function sendStatusEmail(reservation, status) {
   const isConfirmed = status === 'confirmed';
   const subject = isConfirmed
     ? `Reservation confirmed — ${formatDate(reservation.date)} at ${reservation.time}`
-    : `Reservation update — ${formatDate(reservation.date)} at ${reservation.time}`;
+    : wasConfirmed
+      ? `Reservation cancelled — ${formatDate(reservation.date)} at ${reservation.time}`
+      : `Reservation update — ${formatDate(reservation.date)} at ${reservation.time}`;
+  const appUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const altHtml = alternatives.length ? `
+    <p>These times close to your date are still available:</p>
+    <table style="border-collapse:collapse;margin:8px 0 16px;">
+      ${alternatives.map(a => {
+        const link = `${appUrl}/?book=${a.date}&time=${a.time}&pkg=${encodeURIComponent(reservation.pkg_id)}&guests=${reservation.guests}`;
+        return `<tr>
+          <td style="padding:6px 14px 6px 0;font-size:13px;">${weekdayDate(a.date)}</td>
+          <td style="padding:6px 14px 6px 0;font-size:13px;font-weight:bold;">${a.time}</td>
+          <td style="padding:6px 0;"><a href="${link}" style="color:#8b1a1a;font-size:13px;">Book this time →</a></td>
+        </tr>`;
+      }).join('')}
+    </table>
+    <p style="font-size:12px;color:#888;">Availability can change, so please book soon if one of these suits you.</p>` : '';
   const bodyHtml = isConfirmed ? `
-    <p>Dear ${reservation.name},</p>
+    <p>Dear ${escHtml(reservation.name)},</p>
     <p>We are pleased to confirm your wine tasting reservation:</p>
     <table style="border-collapse:collapse;margin:16px 0;">
       <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Date</td><td style="font-size:13px;">${formatDate(reservation.date)}</td></tr>
       <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Time</td><td style="font-size:13px;">${reservation.time}</td></tr>
-      <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Package</td><td style="font-size:13px;">${reservation.pkg}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Package</td><td style="font-size:13px;">${escHtml(reservation.pkg)}</td></tr>
       <tr><td style="padding:4px 12px 4px 0;color:#888;font-size:12px;">Guests</td><td style="font-size:13px;">${reservation.guests}</td></tr>
     </table>
     <p>We look forward to welcoming you to Cossetto Winery. See you soon!</p>
   ` : `
-    <p>Dear ${reservation.name},</p>
-    <p>Unfortunately we are unable to accommodate your reservation on <strong>${formatDate(reservation.date)}</strong> at <strong>${reservation.time}</strong>.</p>
-    <p>We apologise for the inconvenience. Please feel free to book another date — we would love to welcome you.</p>
+    <p>Dear ${escHtml(reservation.name)},</p>
+    ${wasConfirmed
+      ? `<p>Unfortunately we have to cancel your confirmed reservation on <strong>${formatDate(reservation.date)}</strong> at <strong>${reservation.time}</strong>.</p>`
+      : `<p>Unfortunately we are unable to accommodate your reservation on <strong>${formatDate(reservation.date)}</strong> at <strong>${reservation.time}</strong>.</p>`}
+    ${altHtml}
+    <p>We apologise for the inconvenience${alternatives.length ? '' : ' — please feel free to book another date'}. We would love to welcome you.</p>
   `;
   await transporter.sendMail({
     from: process.env.SMTP_FROM || process.env.SMTP_USER,
@@ -400,15 +476,22 @@ app.patch('/api/admin/reservations/:id', requireAdmin, async (req, res) => {
   const { status } = req.body;
   const allowed = ['pending', 'confirmed', 'declined'];
   if (!allowed.includes(status)) return res.status(400).json({ error: `status must be one of: ${allowed.join(', ')}` });
+  const { data: before } = await supabase.from('reservations').select('status').eq('id', req.params.id).maybeSingle();
+  if (!before) return res.status(404).json({ error: 'Reservation not found' });
   const { data, error } = await supabase.from('reservations')
     .update({ status }).eq('id', req.params.id).select().maybeSingle();
   if (error) return res.status(500).json({ error: error.message });
   if (!data) return res.status(404).json({ error: 'Reservation not found' });
-  await syncSlotCapacity(data.date, data.time);
-  if (status === 'confirmed' || status === 'declined') {
-    await sendStatusEmail(data, status).catch(err => console.error('Status email failed:', err.message));
+  if (/^\d\d:\d\d$/.test(data.time)) await syncSlotCapacity(data.date, data.time);
+  let alternatives = [];
+  if (status !== before.status && (status === 'confirmed' || status === 'declined')) {
+    if (status === 'declined') {
+      alternatives = await findAlternativeSlots(data).catch(err => { console.error('Alternative slots failed:', err.message); return []; });
+    }
+    await sendStatusEmail(data, status, { wasConfirmed: before.status === 'confirmed', alternatives })
+      .catch(err => console.error('Status email failed:', err.message));
   }
-  res.json(data);
+  res.json({ ...data, alternatives });
 });
 
 app.post('/api/admin/reservations/:id/reply', requireAdmin, async (req, res) => {

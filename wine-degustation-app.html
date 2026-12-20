@@ -135,7 +135,7 @@ a { color: var(--gold); }
 /* ─── Form elements ─── */
 .form-group { margin-bottom: 16px; }
 label { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
-input[type=text], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=date], textarea, select {
+input[type=text], input[type=search], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=date], textarea, select {
   width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 12px 14px; font-family: var(--sans); font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.18s;
   color-scheme: dark;
@@ -232,6 +232,37 @@ a:focus-visible, button:focus-visible, [data-action]:focus-visible, [data-nav]:f
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; }
 .stat-num { font-family: var(--serif); font-size: 36px; font-weight: 300; line-height: 1; }
 .stat-label { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+/* Pending card breakdown (Today / Tomorrow / Other days) */
+.stat-break { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.stat-break button { background: none; border: 0; padding: 0; font-family: var(--sans); font-size: 11.5px; color: var(--ink-soft); }
+.stat-break button b { color: var(--amber); font-weight: 600; margin-left: 3px; }
+.stat-break button:hover { color: var(--ink); }
+/* Admin Overview week bar */
+.weekbar { display: flex; align-items: center; gap: 10px; margin-top: 30px; }
+.week-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+.week-arrow:hover { border-color: var(--gold); color: var(--gold); }
+.week-range { font-family: var(--serif); font-size: 20px; font-weight: 400; min-width: 190px; text-align: center; }
+.daychips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: stretch; }
+.daychip { position: relative; min-width: 62px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft); display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--sans); transition: all .15s; }
+.daychip small { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+.daychip b { font-family: var(--serif); font-size: 20px; font-weight: 400; color: var(--ink); line-height: 1.1; }
+.daychip:hover { border-color: var(--cream-deeper); }
+.daychip.past { opacity: 0.55; }
+.daychip.active { background: var(--wine); border-color: var(--wine); opacity: 1; }
+.daychip.active small, .daychip.active b { color: var(--cream); }
+.daychip .pend { position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--amber); color: #1b1617; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.daychip .booked { font-size: 10px; color: var(--gold); }
+.daychip.active .booked { color: var(--cream); opacity: 0.8; }
+.ov-date { display: flex; align-items: center; }
+.ov-date input { width: auto; padding: 10px 12px; border-radius: 14px; color-scheme: dark; }
+.sched-actions { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+.sched-actions .btn { white-space: nowrap; flex: none; padding-left: 14px; padding-right: 14px; }
+.search-box input::-webkit-search-cancel-button { display: none; }
+/* All bookings search */
+.search-box { position: relative; margin-top: 22px; }
+.search-box input { padding-left: 38px; padding-right: 38px; }
+.search-box .s-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); pointer-events: none; font-size: 14px; }
+.search-box .s-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--ink-soft); font-size: 18px; padding: 4px 8px; }
 
 /* ─── Login / centred panels ─── */
 .panel { max-width: 440px; margin: 56px auto 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 36px 32px; }
@@ -371,6 +402,13 @@ a:focus-visible, button:focus-visible, [data-action]:focus-visible, [data-nav]:f
   .home-section { padding-top: 64px; }
   .panel { margin-top: 32px; padding: 28px 22px; }
   .footer-inner { flex-direction: column; text-align: center; }
+  .weekbar { justify-content: space-between; }
+  .week-range { min-width: 0; font-size: 17px; }
+  .daychips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .daychip { min-width: 0; padding: 8px 0; }
+  .ov-date { grid-column: 1 / -1; }
+  .ov-date input { width: 100%; }
+  .sched-actions { flex-direction: column; }
 }
 @media (max-width: 420px) {
   .quickbar { grid-template-columns: 1fr; }
@@ -413,7 +451,8 @@ const state = {
   adminCalMonth: new Date(),
   adminSelectedDay: null,
   adminFilter: 'all',
-  adminPendingTab: 'today',
+  ovDay: null,          // admin Overview: selected day 'YYYY-MM-DD' (today at sign-in, then the last day picked)
+  adminSearch: '',      // admin All bookings: search text
   adminCalTab: 'bookings',
   slotsData: {},        // { 'YYYY-MM-DD': ['HH:MM', ...] }
   adminSlotsData: {},   // { 'YYYY-MM-DD': ['HH:MM', ...] }
@@ -1091,15 +1130,33 @@ function renderAdminLogin() {
 }
 
 // ─── Admin Overview ───────────────────────────────────────────────
+function keyToDate(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+function dateToKey(dt) { return dateKey(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
+function shiftKey(k, days) { const dt = keyToDate(k); dt.setDate(dt.getDate() + days); return dateToKey(dt); }
+function weekStartKey(k) { const dt = keyToDate(k); return shiftKey(k, -((dt.getDay() + 6) % 7)); }   // Monday
+function weekRangeLabel(startKey) {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const a = keyToDate(startKey), b = keyToDate(shiftKey(startKey, 6));
+  if (a.getFullYear() !== b.getFullYear()) return `${a.getDate()} ${months[a.getMonth()]} ${a.getFullYear()} – ${b.getDate()} ${months[b.getMonth()]} ${b.getFullYear()}`;
+  if (a.getMonth() !== b.getMonth()) return `${a.getDate()} ${months[a.getMonth()]} – ${b.getDate()} ${months[b.getMonth()]} ${b.getFullYear()}`;
+  return `${a.getDate()} – ${b.getDate()} ${months[b.getMonth()]} ${b.getFullYear()}`;
+}
+function resetOverviewDay() { state.ovDay = todayKeyNow(); }
+
 function scheduleRow(r, finished) {
   return `
   <div class="card" style="padding:14px 18px;${finished ? 'opacity:0.45;' : ''}">
     <div style="display:flex;align-items:center;gap:16px;min-width:0;">
-      <div style="font-family:var(--serif);font-size:26px;font-weight:300;color:${finished ? 'var(--ink-soft)' : 'var(--gold)'};white-space:nowrap;">${r.time}</div>
+      <div style="font-family:var(--serif);font-size:26px;font-weight:300;color:${finished ? 'var(--ink-soft)' : 'var(--gold)'};white-space:nowrap;">${esc(r.time)}</div>
       <div style="min-width:0;">
         <div class="booking-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${finished ? 'text-decoration:line-through;color:var(--ink-soft);' : ''}">${esc(r.name)}</div>
         <div class="booking-meta">${esc(r.pkg)} · ${r.guests} guest${r.guests !== 1 ? 's' : ''}${r.notes ? ' · <em>' + esc(r.notes) + '</em>' : ''}</div>
       </div>
+      ${finished ? '' : `
+      <div class="sched-actions">
+        <button class="btn btn-reply" data-action="reply" data-id="${r.id}">⌁ Reply</button>
+        <button class="btn btn-decline" data-action="decline" data-id="${r.id}">✗ Decline</button>
+      </div>`}
     </div>
   </div>`;
 }
@@ -1107,42 +1164,43 @@ function scheduleRow(r, finished) {
 function renderAdminOverview() {
   const all = state.adminReservations;
   const pending = all.filter(r => r.status === 'pending');
-
-  const _now = new Date();
-  const todayKey = dateKey(_now.getFullYear(), _now.getMonth(), _now.getDate());
-  const _tom = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate() + 1);
-  const tomorrowKey = dateKey(_tom.getFullYear(), _tom.getMonth(), _tom.getDate());
+  const todayKey = todayKeyNow();
+  const tomorrowKey = shiftKey(todayKey, 1);
+  if (!state.ovDay) resetOverviewDay();
+  const day = state.ovDay;
+  const weekStart = weekStartKey(day);
 
   const tastingsToday = all.filter(r => r.date === todayKey && r.status === 'confirmed');
   const tastingsTomorrow = all.filter(r => r.date === tomorrowKey && r.status === 'confirmed');
   const guestsToday = tastingsToday.reduce((a, r) => a + r.guests, 0);
+  const pendingToday = pending.filter(r => r.date === todayKey).length;
+  const pendingTomorrow = pending.filter(r => r.date === tomorrowKey).length;
+  const pendingOther = pending.length - pendingToday - pendingTomorrow;
 
-  const pendingToday    = pending.filter(r => r.date === todayKey);
-  const pendingTomorrow = pending.filter(r => r.date === tomorrowKey);
-  const pendingOther    = pending.filter(r => r.date !== todayKey && r.date !== tomorrowKey);
-  const tab = state.adminPendingTab;
-  const pendingList = tab === 'today' ? pendingToday : tab === 'tomorrow' ? pendingTomorrow : pendingOther;
-  const emptyMsg = tab === 'today' ? 'No pending approvals for today.' : tab === 'tomorrow' ? 'No pending approvals for tomorrow.' : 'No pending approvals for other days.';
+  const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dayChips = names.map((n, i) => {
+    const k = shiftKey(weekStart, i);
+    const p = pending.filter(r => r.date === k).length;
+    const c = all.filter(r => r.date === k && r.status === 'confirmed').length;
+    return `
+      <button class="daychip ${k === day ? 'active' : ''} ${k < todayKey ? 'past' : ''}" data-action="ov-day" data-date="${k}" title="${fmtDate(k)}">
+        <small>${n}</small><b>${keyToDate(k).getDate()}</b>
+        <span class="booked">${c ? `${c} booked` : '&nbsp;'}</span>
+        ${p ? `<span class="pend" title="${p} pending">${p}</span>` : ''}
+      </button>`;
+  }).join('');
 
-  let schedule = '';
-  if (tab === 'today') {
-    const nowMins = _now.getHours() * 60 + _now.getMinutes();
-    const list = tastingsToday.slice().sort((a, b) => a.time.localeCompare(b.time));
-    schedule = `
-      <div class="section-label">Today's schedule</div>
-      ${list.length === 0 ? `<p class="hint">No confirmed bookings for today.</p>` :
-        list.map(r => {
-          const pkg = packages.find(p => p.id === r.pkg_id);
-          const duration = pkg?.duration_minutes || 60;
-          const [h, m] = r.time.split(':').map(Number);
-          return scheduleRow(r, (h * 60 + m + duration) <= nowMins);
-        }).join('')}`;
-  } else if (tab === 'tomorrow') {
-    const list = tastingsTomorrow.slice().sort((a, b) => a.time.localeCompare(b.time));
-    schedule = `
-      <div class="section-label">Tomorrow's schedule</div>
-      ${list.length === 0 ? `<p class="hint">No confirmed bookings for tomorrow.</p>` : list.map(r => scheduleRow(r, false)).join('')}`;
-  }
+  const dayPending = pending.filter(r => r.date === day);
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+  const daySchedule = all.filter(r => r.date === day && r.status === 'confirmed').sort((a, b) => a.time.localeCompare(b.time));
+  const isFinished = r => {
+    if (day < todayKey) return true;
+    if (day > todayKey) return false;
+    const duration = packages.find(p => p.id === r.pkg_id)?.duration_minutes || 60;
+    const [h, m] = r.time.split(':').map(Number);
+    return (h * 60 + m + duration) <= nowMins;
+  };
+  const dayLabel = day === todayKey ? `Today · ${fmtDate(day)}` : day === tomorrowKey ? `Tomorrow · ${fmtDate(day)}` : fmtDate(day);
 
   return `
   ${adminHeader('admin-overview')}
@@ -1155,18 +1213,31 @@ function renderAdminOverview() {
       <div class="stat"><div class="stat-num" style="color:var(--gold);">${tastingsToday.length}</div><div class="stat-label">Tastings today</div></div>
       <div class="stat"><div class="stat-num">${tastingsTomorrow.length}</div><div class="stat-label">Tastings tomorrow</div></div>
       <div class="stat"><div class="stat-num">${guestsToday}</div><div class="stat-label">Total guests today</div></div>
-      <div class="stat"><div class="stat-num" style="color:var(--amber);">${pending.length}</div><div class="stat-label">Pending</div></div>
+      <div class="stat">
+        <div class="stat-num" style="color:var(--amber);">${pending.length}</div><div class="stat-label">Pending</div>
+        <div class="stat-break">
+          <button data-action="ov-day" data-date="${todayKey}">Today<b>${pendingToday}</b></button>
+          <button data-action="ov-day" data-date="${tomorrowKey}">Tomorrow<b>${pendingTomorrow}</b></button>
+          <button data-action="ov-pending-other">Other days<b>${pendingOther}</b></button>
+        </div>
+      </div>
     </div>
 
-    <div style="display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;">
-      <button class="chip ${tab === 'today' ? 'active' : ''}" data-action="pending-tab-today">Today <span>${pendingToday.length}</span></button>
-      <button class="chip ${tab === 'tomorrow' ? 'active' : ''}" data-action="pending-tab-tomorrow">Tomorrow <span>${pendingTomorrow.length}</span></button>
-      <button class="chip ${tab === 'other' ? 'active' : ''}" data-action="pending-tab-other">Other days <span>${pendingOther.length}</span></button>
+    <div class="weekbar">
+      <button class="week-arrow" data-action="ov-week-prev" title="Previous week">‹</button>
+      <div class="week-range">${weekRangeLabel(weekStart)}</div>
+      <button class="week-arrow" data-action="ov-week-next" title="Next week">›</button>
     </div>
-    <div class="section-label">Pending approval (${pendingList.length})</div>
-    ${pendingList.length === 0 ? `<p class="hint">${emptyMsg}</p>` : pendingList.map(r => adminResCard(r)).join('')}
+    <div class="daychips">
+      ${dayChips}
+      <label class="ov-date" title="Jump to a date"><input type="date" id="ov-date" value="${day}"></label>
+    </div>
 
-    ${schedule}
+    <div class="section-label">Pending approval · ${dayLabel} (${dayPending.length})</div>
+    ${dayPending.length === 0 ? `<p class="hint">No pending approvals for this day.</p>` : dayPending.map(r => adminResCard(r)).join('')}
+
+    <div class="section-label">Schedule · ${dayLabel}</div>
+    ${daySchedule.length === 0 ? `<p class="hint">No confirmed bookings for this day.</p>` : daySchedule.map(r => scheduleRow(r, isFinished(r))).join('')}
   </main>`;
 }
 
@@ -1197,6 +1268,8 @@ function adminResCard(r) {
     <div class="action-row">
       ${r.status === 'pending' ? `
       <button class="btn btn-approve" data-action="approve" data-id="${r.id}">✓ Approve</button>
+      <button class="btn btn-decline" data-action="decline" data-id="${r.id}">✗ Decline</button>` : ''}
+      ${r.status === 'confirmed' && r.date >= todayKeyNow() ? `
       <button class="btn btn-decline" data-action="decline" data-id="${r.id}">✗ Decline</button>` : ''}
       <button class="btn btn-reply" data-action="reply" data-id="${r.id}">⌁ Reply</button>
     </div>
@@ -1288,9 +1361,24 @@ function renderAdminCalendar() {
 }
 
 // ─── Admin All ────────────────────────────────────────────────────
+// Search text for one booking: name, email and the date in several formats
+// (2027-04-17, Sat 17 Apr 2027, 17.4.2027, 17.04.2027, 17/04/2027, 17.4.)
+function searchText(r) {
+  const [y, m, d] = r.date.split('-');
+  return [r.name, r.email, r.date, fmtDate(r.date), `${+d}.${+m}.${y}`, `${d}.${m}.${y}`, `${d}/${m}/${y}`, `${+d}/${+m}/${y}`, `${+d}.${+m}.`]
+    .join(' ').toLowerCase();
+}
+function matchesSearch(r, q) {
+  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = searchText(r);
+  return words.every(w => hay.includes(w));
+}
+
 function renderAdminAll() {
   const filter = state.adminFilter || 'all';
-  const all = state.adminReservations;
+  const q = state.adminSearch || '';
+  const all = state.adminReservations.filter(r => matchesSearch(r, q));
   const filtered = filter === 'all'
     ? [...all].sort((a, b) => b.id - a.id)
     : all.filter(r => r.status === filter);
@@ -1302,7 +1390,12 @@ function renderAdminAll() {
       <div class="eyebrow">Reservations</div>
       <h1 class="page-title">All <em>bookings.</em></h1>
     </div>
-    <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap;">
+    <div class="search-box">
+      <span class="s-ico">⌕</span>
+      <input type="search" id="admin-search" placeholder="Search by name or date (e.g. Anna, 17.4.2027, 17 Apr)" value="${esc(q)}" autocomplete="off">
+      ${q ? `<button class="s-clear" data-action="search-clear" title="Clear search">×</button>` : ''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
       ${['all','pending','confirmed','declined'].map(f => `
       <button class="chip ${filter === f ? 'active' : ''}" data-filter="${f}">
         ${f.charAt(0).toUpperCase() + f.slice(1)}
@@ -1310,9 +1403,33 @@ function renderAdminAll() {
       </button>`).join('')}
     </div>
     <div style="margin-top:16px;">
-      ${filtered.length === 0 ? `<p class="hint">No bookings here.</p>` : filtered.map(r => adminResCard(r)).join('')}
+      ${filtered.length === 0 ? `<p class="hint">${q ? `No bookings match “${esc(q)}”.` : 'No bookings here.'}</p>` : filtered.map(r => adminResCard(r)).join('')}
     </div>
   </main>`;
+}
+
+// Open the booking calendar with package / date / time / guests preselected
+// (used by the home-page quick bar and by "Book this time" links in emails).
+async function openBookingAt({ pkg, date, time, guests }) {
+  if (pkg) state.booking.package = pkg;
+  if (guests) state.booking.guests = Math.min(10, Math.max(1, guests));
+  state.booking.date = null;
+  state.booking.time = null;
+  state.view = 'book-date';
+  if (!date) { render(); window.scrollTo(0, 0); return; }
+  if (date < todayKeyNow()) { render(); showToast('Please choose a future date'); return; }
+  const [y, m] = date.split('-').map(Number);
+  state.calMonth = new Date(y, m - 1, 1);
+  showProcessing(true);
+  try { await fetchSlotsForMonth(y, m - 1); } finally { showProcessing(false); }
+  window.scrollTo(0, 0);
+  let slots = state.slotsData[date] || [];
+  if (date === todayKeyNow()) slots = slots.filter(t => t > nowHHMM());
+  if (!slots.length) { render(); showToast('No free tastings that day — please pick another date'); return; }
+  state.booking.date = date;
+  if (time && slots.includes(time)) state.booking.time = time;
+  else if (time) showToast(`${time} isn't free — here are the available times`);
+  render();
 }
 
 // ─── Events ──────────────────────────────────────────────────────
@@ -1396,6 +1513,24 @@ function attachEvents() {
     });
   });
 
+  const searchEl = document.getElementById('admin-search');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      const pos = searchEl.selectionStart;
+      state.adminSearch = searchEl.value;
+      render();
+      const again = document.getElementById('admin-search');   // re-rendered: put the cursor back
+      again.focus();
+      again.setSelectionRange(pos, pos);
+    });
+  }
+  const ovDateEl = document.getElementById('ov-date');
+  if (ovDateEl) {
+    ovDateEl.addEventListener('change', () => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ovDateEl.value)) { state.ovDay = ovDateEl.value; render(); }
+    });
+  }
+
   document.querySelectorAll('[data-filter]').forEach(el => {
     el.addEventListener('click', () => {
       state.adminFilter = el.dataset.filter;
@@ -1416,29 +1551,12 @@ function attachEvents() {
       state.view = 'book-date'; render(); window.scrollTo(0, 0);
     },
     'quick-check': async () => {
-      const pkg = document.getElementById('qb-pkg')?.value;
-      const date = document.getElementById('qb-date')?.value;
-      const time = document.getElementById('qb-time')?.value;
-      const guests = parseInt(document.getElementById('qb-guests')?.value, 10);
-      if (pkg) state.booking.package = pkg;
-      if (guests) state.booking.guests = Math.min(10, Math.max(1, guests));
-      state.booking.date = null;
-      state.booking.time = null;
-      state.view = 'book-date';
-      if (!date) { render(); window.scrollTo(0, 0); return; }
-      if (date < todayKeyNow()) { render(); showToast('Please choose a future date'); return; }
-      const [y, m] = date.split('-').map(Number);
-      state.calMonth = new Date(y, m - 1, 1);
-      showProcessing(true);
-      try { await fetchSlotsForMonth(y, m - 1); } finally { showProcessing(false); }
-      window.scrollTo(0, 0);
-      let slots = state.slotsData[date] || [];
-      if (date === todayKeyNow()) slots = slots.filter(t => t > nowHHMM());
-      if (!slots.length) { render(); showToast('No free tastings that day — please pick another date'); return; }
-      state.booking.date = date;
-      if (time && slots.includes(time)) state.booking.time = time;
-      else if (time) showToast(`${time} isn't free — here are the available times`);
-      render();
+      await openBookingAt({
+        pkg: document.getElementById('qb-pkg')?.value,
+        date: document.getElementById('qb-date')?.value,
+        time: document.getElementById('qb-time')?.value,
+        guests: parseInt(document.getElementById('qb-guests')?.value, 10),
+      });
     },
     'go-my-bookings': () => { state.view = 'my-bookings'; render(); },
     'admin-entry': () => { state.view = 'admin-login'; render(); },
@@ -1558,18 +1676,22 @@ function attachEvents() {
         if (!res.ok) { showToast(data.error || 'Login failed'); return; }
         state.adminLoggedIn = true;
         state.view = 'admin-overview';
+        resetOverviewDay();
         render();
         await fetchAdminReservations();
       } catch (e) {
         showToast('Network error. Please try again.');
       }
     },
-    'pending-tab-today':     () => { state.adminPendingTab = 'today';    render(); },
-    'pending-tab-tomorrow':  () => { state.adminPendingTab = 'tomorrow'; render(); },
-    'pending-tab-other':     () => { state.adminPendingTab = 'other';    render(); },
+    'ov-day':           (e) => { state.ovDay = e.currentTarget.dataset.date; render(); },
+    'ov-week-prev':     () => { state.ovDay = shiftKey(state.ovDay || todayKeyNow(), -7); render(); },
+    'ov-week-next':     () => { state.ovDay = shiftKey(state.ovDay || todayKeyNow(), 7); render(); },
+    'ov-pending-other': () => { state.view = 'admin-all'; state.adminFilter = 'pending'; render(); window.scrollTo(0, 0); },
+    'search-clear':     () => { state.adminSearch = ''; render(); document.getElementById('admin-search')?.focus(); },
     'admin-logout': async () => {
       await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
       state.adminLoggedIn = false;
+      state.ovDay = null;
       state.adminReservations = [];
       state.view = 'home';
       render();
@@ -1600,13 +1722,19 @@ function attachEvents() {
         const id = el.dataset.id;
         const r = state.adminReservations.find(x => String(x.id) === String(id));
         if (!r) return;
+        if (r.status === 'confirmed' && !confirm(`${r.name}'s booking on ${fmtDate(r.date)} at ${r.time} is already confirmed.\n\nDecline it? The guest will get a cancellation email with other free times.`)) return;
         const res = await fetch(`/api/admin/reservations/${id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ status: 'declined' }),
         });
-        if (res.ok) { showToast(`Declined: ${r.name}`); await fetchAdminReservations(); }
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const n = (data.alternatives || []).length;
+          showToast(`Declined: ${r.name}${n ? ` · ${n} other time${n > 1 ? 's' : ''} suggested by email` : ''}`);
+          await fetchAdminReservations();
+        }
         else showToast('Failed to update');
       }
 
@@ -1640,6 +1768,7 @@ function attachEvents() {
               closeModal(); showToast('✓ Confirmed'); fetchAdminReservations();
             })()">✓ Approve</button>
             <button class="btn btn-decline" onclick="(async()=>{
+              if (${r.status === 'confirmed'} && !confirm('This booking is already confirmed. Decline it? The guest will get a cancellation email with other free times.')) return;
               await fetch('/api/admin/reservations/${id}',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({status:'declined'})});
               closeModal(); showToast('Declined'); fetchAdminReservations();
             })()">✗ Decline</button>
@@ -1693,6 +1822,16 @@ async function init() {
   // Load packages from Supabase
   const { data: pkgData } = await sb.from('packages').select('*').order('sort_order');
   packages = pkgData || [];
+
+  // "Book this time" link from an email: /?book=YYYY-MM-DD&time=HH:MM&pkg=id&guests=n
+  const qp = new URLSearchParams(window.location.search);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(qp.get('book') || '')) {
+    history.replaceState(null, '', window.location.pathname + window.location.hash);
+    const pkg = packages.some(p => p.id === qp.get('pkg')) ? qp.get('pkg') : null;
+    await openBookingAt({ pkg, date: qp.get('book'), time: qp.get('time'), guests: parseInt(qp.get('guests'), 10) });
+    fetchAdminSlotsForMonth(state.adminCalMonth.getFullYear(), state.adminCalMonth.getMonth());
+    return;
+  }
 
   // Load slots for current calendar month
   await fetchSlotsForMonth(state.calMonth.getFullYear(), state.calMonth.getMonth());
