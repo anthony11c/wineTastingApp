@@ -1,5 +1,6 @@
 const express = require('express');
-const session = require('express-session');
+const cookieSession = require('cookie-session');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const path = require('path');
@@ -207,11 +208,17 @@ const ADMIN_HASH = '$2a$10$zXuEINe5i5AlUm0hjrvaQObjqOqpINHUtvPpUKe1e1ggzuz6cVNN2
 // ─── Middleware ────────────────────────────────────────────────────────────────
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'cossetto-winery-secret',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { httpOnly: true, maxAge: 8 * 60 * 60 * 1000 },
+// Admin login lives in a signed cookie, so it works on every Vercel instance
+// (an in-memory session is lost whenever a request hits a different instance).
+// The signing key is SESSION_SECRET, or else derived from the Supabase service key — never a public default.
+app.set('trust proxy', 1);
+app.use(cookieSession({
+  name: 'cossetto_admin',
+  keys: [process.env.SESSION_SECRET || crypto.createHmac('sha256', SUPABASE_SERVICE_KEY).update('admin-session-v1').digest('hex')],
+  maxAge: 8 * 60 * 60 * 1000,
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: !!process.env.VERCEL,
 }));
 app.use(express.static(path.join(__dirname)));
 
@@ -220,7 +227,7 @@ app.get('/', (req, res) => {
 });
 
 function requireAdmin(req, res, next) {
-  if (!req.session.adminLoggedIn) return res.status(401).json({ error: 'Unauthorized' });
+  if (!req.session?.adminLoggedIn) return res.status(401).json({ error: 'Unauthorized' });
   next();
 }
 
@@ -237,11 +244,12 @@ app.post('/api/admin/login', async (req, res) => {
 });
 
 app.post('/api/admin/logout', (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
+  req.session = null;
+  res.json({ ok: true });
 });
 
 app.get('/api/admin/me', (req, res) => {
-  if (req.session.adminLoggedIn) return res.json({ loggedIn: true, username: req.session.adminUsername });
+  if (req.session?.adminLoggedIn) return res.json({ loggedIn: true, username: req.session.adminUsername });
   res.json({ loggedIn: false });
 });
 

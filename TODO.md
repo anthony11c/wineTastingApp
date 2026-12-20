@@ -12,6 +12,7 @@
 ## New features
 - [ ] **Search in admin "All bookings"** — search by date or customer name; works on every tab (All, Pending, Confirmed, Declined)
 - [ ] **Decline an already confirmed reservation** — let the admin decline a booking that was previously confirmed
+- [ ] **Pending overview in admin Overview** — next to the existing cards (Tastings today, Tastings tomorrow, Total guests today, Pending), show how many requests are pending for **Today**, **Tomorrow** and **Other days**. Could be part of the existing Pending card or a separate design (to be decided later)
 
 ## Bugs / improvements
 - [ ] **Time zone in the "slot has already passed" check** (`server.js`, `slotDateTime` in `POST /api/reservations`): it uses the server clock, which is UTC on Vercel, so it's 1–2 h off from Croatian time. Fix with the existing `localSlotToUtcMs()` helper
