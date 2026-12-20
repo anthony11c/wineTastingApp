@@ -102,6 +102,15 @@ a { color: var(--gold); }
 .badge-declined { background: var(--red-light); color: #ee8b97; border: 1px solid rgba(238,139,151,0.35); }
 .badge-new { background: rgba(160,130,230,0.14); color: #c2adf2; border: 1px solid rgba(194,173,242,0.35); }
 .badge-replied { background: rgba(120,150,230,0.14); color: #a9bdf2; border: 1px solid rgba(169,189,242,0.35); }
+.badge-email { background: rgba(217,164,103,0.12); color: var(--gold); border: 1px solid rgba(217,164,103,0.35); }
+.email-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.email-flag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--red-light); color: #ee8b97; border: 1px solid rgba(238,139,151,0.3); }
+.email-src { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.email-src summary { cursor: pointer; padding: 9px 14px; font-size: 12px; color: var(--ink-soft); list-style: none; }
+.email-src summary::-webkit-details-marker { display: none; }
+.email-src summary::before { content: '▸ '; color: var(--gold); }
+.email-src[open] summary::before { content: '▾ '; }
+.email-src pre { margin: 0; padding: 0 14px 12px; white-space: pre-wrap; word-break: break-word; font-family: var(--sans); font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-height: 260px; overflow: auto; }
 
 /* ─── Buttons ─── */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; font-family: var(--sans); font-size: 14px; font-weight: 500; padding: 12px 24px; border-radius: 999px; transition: all 0.18s; }
@@ -1175,8 +1184,15 @@ function adminResCard(r) {
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
         ${statusBadge(r.status)}
         ${hasReplies ? `<span class="badge badge-replied">⌁ Replied</span>` : ''}
+        ${r.source === 'email' ? `<span class="badge badge-email">✉ From email</span>` : ''}
       </div>
     </div>
+    ${r.source === 'email' && (r.email_flags || []).length ? `<div class="email-flags">${r.email_flags.map(f => `<span class="email-flag">⚠ ${esc(f)}</span>`).join('')}</div>` : ''}
+    ${r.source === 'email' && r.email_excerpt ? `
+    <details class="email-src">
+      <summary>Original email${r.email_subject ? ' · ' + esc(r.email_subject) : ''}</summary>
+      <pre>${esc(r.email_excerpt)}</pre>
+    </details>` : ''}
     ${hasReplies ? `<div class="thread">${thread(replies, { guestView: false, guestName: r.name })}</div>` : ''}
     <div class="action-row">
       ${r.status === 'pending' ? `

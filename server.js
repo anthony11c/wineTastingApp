@@ -5,6 +5,7 @@ const cors = require('cors');
 const path = require('path');
 const nodemailer = require('nodemailer');
 const { createClient } = require('@supabase/supabase-js');
+const { scanInbox } = require('./email-import');
 require('dotenv').config();
 
 const app = express();
@@ -488,6 +489,20 @@ app.all('/api/cron/reminders', async (req, res) => {
     }
   }
   res.json({ checked: (data || []).length, sent });
+});
+
+// ─── Email import (called every 10 min by a scheduler) ─────────────────────────
+app.all('/api/cron/scan-inbox', async (req, res) => {
+  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  try {
+    const result = await scanInbox({ supabase, SLOT_CAPACITY, syncSlotCapacity, WINERY_TZ, dryRun: req.query.dry === '1' });
+    res.json(result);
+  } catch (err) {
+    console.error('Inbox scan failed:', err.message);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ─── Start ─────────────────────────────────────────────────────────────────────
