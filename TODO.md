@@ -22,6 +22,9 @@
 - Overview schedule keeps its Reply / Decline buttons
 - Overview remembers the last day picked
 
+## New features — to do
+- [x] **"Next available day" note in the booking calendar** — built 20 Dec 2026: when the month shown has no free days, a gold note above the calendar says "No free tastings in December 2026. The next available day is Fri 5 Mar 2027" with a "Show March 2027 →" button that jumps there and selects the day. If nothing is open at all, it says so and gives the email address. The home page "Next free slot" badge now also looks beyond the current month
+
 ## Bugs / improvements
 - [ ] **Time zone in the "slot has already passed" check** (`server.js`, `slotDateTime` in `POST /api/reservations`): it uses the server clock, which is UTC on Vercel, so it's 1–2 h off from Croatian time. Fix with the existing `localSlotToUtcMs()` helper
 - [ ] **Escape user text before putting it in HTML.** *(page: done in the redesign; emails: confirmation / decline emails done, reply / reminder / admin-notification emails still to do)* Guest messages, names and notes are inserted as raw HTML in the page (My Bookings and admin conversation views) and in the emails. A message containing HTML/script would run in the admin panel

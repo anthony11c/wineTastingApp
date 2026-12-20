@@ -218,6 +218,12 @@ a:focus-visible, button:focus-visible, [data-action]:focus-visible, [data-nav]:f
 .notice { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; line-height: 1.5; }
 .notice-ok { background: var(--green-light); color: var(--green); }
 .notice-bad { background: var(--red-light); color: #ee8b97; }
+/* "Next available day" note in the booking calendar */
+.next-avail { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 4px 0 18px; padding: 16px 18px; border-radius: var(--radius-lg); background: rgba(217,164,103,0.10); border: 1px solid rgba(217,164,103,0.45); }
+.next-avail .na-ico { font-size: 22px; line-height: 1; }
+.next-avail .na-text { flex: 1; min-width: 200px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.next-avail .na-text b { display: block; font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--gold); margin-top: 2px; }
+@media (max-width: 720px) { .next-avail .pill { width: 100%; justify-content: center; } }
 .thread { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
 .bubble-row { display: flex; flex-direction: column; margin-bottom: 10px; }
 .bubble { max-width: 85%; border-radius: 14px; padding: 10px 12px; }
@@ -455,6 +461,7 @@ const state = {
   adminSearch: '',      // admin All bookings: search text
   adminCalTab: 'bookings',
   slotsData: {},        // { 'YYYY-MM-DD': ['HH:MM', ...] }
+  nextAvail: undefined, // first bookable day from today: { date, time } | null (none open) | undefined (not loaded yet)
   adminSlotsData: {},   // { 'YYYY-MM-DD': ['HH:MM', ...] }
   // Guest auth (Supabase OTP)
   guestOtpSent: false,
@@ -523,6 +530,20 @@ async function fetchSlotsForMonth(year, month) {
   for (const row of (data || [])) {
     // date comes back as 'YYYY-MM-DD'
     state.slotsData[row.date] = row.slots;
+  }
+  render();
+}
+
+// First day from today that still has a free time (looks across months, not just the one shown)
+async function fetchNextAvailable() {
+  const today = todayKeyNow();
+  const { data, error } = await sb.from('available_slots').select('date, slots')
+    .gte('date', today).order('date', { ascending: true }).limit(400);
+  if (error) return;
+  state.nextAvail = null;
+  for (const row of data || []) {
+    const free = (row.slots || []).filter(t => row.date !== today || t > nowHHMM()).sort();
+    if (free.length) { state.nextAvail = { date: row.date, time: free[0] }; break; }
   }
   render();
 }
@@ -709,7 +730,7 @@ function renderHome() {
   const upcoming = state.guestSession
     ? state.myBookings.filter(r => r.status !== 'declined').slice(0, 2)
     : [];
-  const next = nextFreeSlot();
+  const next = nextFreeSlot() || state.nextAvail;
   const featuredIdx = packages.length >= 3 ? 1 : -1;
   const minDate = todayKeyNow();
 
@@ -884,6 +905,31 @@ function renderBookDate() {
   if (state.booking.date === _todayKey) slots = slots.filter(t => t > nowHHMM());
   const atStart = year === _today.getFullYear() && month === _today.getMonth();
 
+  // Does the month on screen have any bookable day? If not, point to the next one.
+  const monthHasFree = Array.from({ length: daysInMonth }, (_, i) => dateKey(year, month, i + 1))
+    .some(k => k >= _todayKey && (state.slotsData[k] || []).some(t => k !== _todayKey || t > nowHHMM()));
+  const na = state.nextAvail;
+  let nextNote = '';
+  if (!monthHasFree && na) {
+    const [ny, nm] = na.date.split('-').map(Number);
+    const naMonth = new Date(ny, nm - 1, 1);
+    const isLater = ny * 12 + (nm - 1) > year * 12 + month;   // only point forward, never back to an earlier month
+    if (isLater) nextNote = `
+    <div class="next-avail">
+      <span class="na-ico">🍷</span>
+      <div class="na-text">No free tastings in ${monthName(m)}. The next available day is
+        <b>${fmtDate(na.date)}</b></div>
+      <button class="pill pill-wine pill-sm" data-action="jump-next-avail">Show ${monthName(naMonth)} →</button>
+    </div>`;
+  } else if (!monthHasFree && na === null) {
+    nextNote = `
+    <div class="next-avail">
+      <span class="na-ico">🍷</span>
+      <div class="na-text">There are no open dates for tastings at the moment.
+        <b>Please check back soon</b> or write to us at <a href="mailto:info@cossetto.com.hr" style="color:var(--gold);">info@cossetto.com.hr</a>.</div>
+    </div>`;
+  }
+
   return `
   ${guestHeader('book-date')}
   <main class="content">
@@ -893,6 +939,7 @@ function renderBookDate() {
     </div>
     ${steps(1)}
     <div class="section-label">Select a date</div>
+    ${nextNote}
     <div class="card">
       <div class="cal-header">
         <button class="cal-nav" data-action="cal-prev" ${atStart ? 'disabled style="opacity:0.3;cursor:default;"' : ''}>‹</button>
@@ -1558,6 +1605,18 @@ function attachEvents() {
         guests: parseInt(document.getElementById('qb-guests')?.value, 10),
       });
     },
+    'jump-next-avail': async () => {
+      const na = state.nextAvail;
+      if (!na) return;
+      const [y, m] = na.date.split('-').map(Number);
+      state.calMonth = new Date(y, m - 1, 1);
+      state.booking.date = null;
+      state.booking.time = null;
+      showProcessing(true);
+      try { await fetchSlotsForMonth(y, m - 1); } finally { showProcessing(false); }
+      if ((state.slotsData[na.date] || []).length) state.booking.date = na.date;
+      render();
+    },
     'go-my-bookings': () => { state.view = 'my-bookings'; render(); },
     'admin-entry': () => { state.view = 'admin-login'; render(); },
     'cal-prev': async () => {
@@ -1822,6 +1881,7 @@ async function init() {
   // Load packages from Supabase
   const { data: pkgData } = await sb.from('packages').select('*').order('sort_order');
   packages = pkgData || [];
+  fetchNextAvailable();
 
   // "Book this time" link from an email: /?book=YYYY-MM-DD&time=HH:MM&pkg=id&guests=n
   const qp = new URLSearchParams(window.location.search);
